@@ -69,11 +69,11 @@
     const logoGroup = new THREE.Group();
     scene.add(logoGroup);
 
-    // 1. Three horizontal metallic bars on the left
+    // 1. Three horizontal metallic bars on the left (aligned on the same vertical level as ICT)
     const barGeo = new THREE.BoxGeometry(1.55, 0.22, 0.28);
-    [-0.45, 0, 0.45].forEach((y) => {
+    [-0.48, 0, 0.48].forEach((y) => {
       const bar = new THREE.Mesh(barGeo, brushedMetal);
-      bar.position.set(-1.95, y - 0.1, 0);
+      bar.position.set(-1.95, y + 0.32, 0);
       logoGroup.add(bar);
     });
 
