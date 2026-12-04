@@ -470,33 +470,69 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // Mobile horizontal swipe carousels (Care + Guarantees)
-  function bindSwipeDots(trackId, dotsSelector, itemSelector) {
+  // Mobile locked slide carousels (Care + Guarantees — cards never drag loosely)
+  function bindLockedCarousel(trackId, dotsContainerId, itemSelector) {
     const track = document.getElementById(trackId);
-    const dots = document.querySelectorAll(dotsSelector);
-    if (!track || !dots.length) return;
+    const dotsWrap = document.getElementById(dotsContainerId);
+    if (!track || !dotsWrap) return;
 
-    track.addEventListener('scroll', () => {
-      const cards = track.querySelectorAll(itemSelector);
-      if (!cards.length) return;
-      const cardW = cards[0].offsetWidth + 12;
-      const idx = Math.min(cards.length - 1, Math.max(0, Math.round(track.scrollLeft / cardW)));
-      dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
-    }, { passive: true });
+    const cards = Array.from(track.querySelectorAll(itemSelector));
+    const dots = Array.from(dotsWrap.querySelectorAll('.care-dot'));
+    if (!cards.length) return;
+
+    let current = 0;
+
+    function setActive(nextIdx) {
+      current = (nextIdx + cards.length) % cards.length;
+      cards.forEach((c, i) => c.classList.toggle('is-slide-active', i === current));
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
+    }
+
+    // Add crisp Prev / Next arrow buttons around dots for mobile
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'carousel-arrow';
+    prevBtn.setAttribute('aria-label', 'Предыдущая карточка');
+    prevBtn.textContent = '←';
+    prevBtn.addEventListener('click', () => setActive(current - 1));
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'carousel-arrow';
+    nextBtn.setAttribute('aria-label', 'Следующая карточка');
+    nextBtn.textContent = '→';
+    nextBtn.addEventListener('click', () => setActive(current + 1));
+
+    dotsWrap.prepend(prevBtn);
+    dotsWrap.appendChild(nextBtn);
 
     dots.forEach((dot) => {
-      dot.addEventListener('click', () => {
-        const idx = Number(dot.dataset.index || 0);
-        const cards = track.querySelectorAll(itemSelector);
-        if (cards[idx]) {
-          track.scrollTo({ left: cards[idx].offsetLeft - track.offsetLeft, behavior: 'smooth' });
-        }
-      });
+      dot.addEventListener('click', () => setActive(Number(dot.dataset.index || 0)));
     });
+
+    // Deliberate swipe flips card without moving card under finger
+    let startX = 0;
+    let startY = 0;
+    track.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    track.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        setActive(dx < 0 ? current + 1 : current - 1);
+      }
+    }, { passive: true });
+
+    setActive(0);
   }
 
-  bindSwipeDots('careTrack', '#careDots .care-dot', '.care-card');
-  bindSwipeDots('guaranteesTrack', '#guaranteesDots .care-dot', '.guarantee-card');
+  bindLockedCarousel('careTrack', 'careDots', '.care-card');
+  bindLockedCarousel('guaranteesTrack', 'guaranteesDots', '.guarantee-card');
 
   // Mobile Menu Burger
   burgerBtn?.addEventListener('click', () => {

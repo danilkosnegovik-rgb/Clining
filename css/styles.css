@@ -1575,35 +1575,34 @@ button {
     grid-template-columns: 1fr;
   }
 
-  /* Mobile horizontal swipe carousel for Care & Guarantees cards */
+  /* Mobile locked slide carousel (no loose dragging under finger) */
   .care-grid,
   .guarantees-grid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    gap: 12px;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    display: block;
+    overflow: hidden;
   }
 
-  .care-grid::-webkit-scrollbar,
-  .guarantees-grid::-webkit-scrollbar {
+  .care-card,
+  .guarantee-card {
     display: none;
+    width: 100%;
+    animation: lockedSlideFade 0.24s ease;
   }
 
-  .care-card {
-    flex: 0 0 88%;
-    scroll-snap-align: start;
+  .care-card.is-slide-active {
+    display: grid;
     grid-template-columns: 1fr 104px;
     padding: 16px;
   }
 
-  .guarantee-card {
-    flex: 0 0 88%;
-    scroll-snap-align: start;
+  .guarantee-card.is-slide-active {
+    display: block;
     padding: 22px 20px;
+  }
+
+  @keyframes lockedSlideFade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   .care-visual {
@@ -1613,6 +1612,31 @@ button {
 
   .care-dots {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .carousel-arrow {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background-color: #FFFFFF;
+    color: var(--text-dark);
+    font-size: 16px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .carousel-arrow:active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
   }
 
   .modal-backdrop {
