@@ -1,7 +1,7 @@
 {
   "version": 3,
   "logo": {
-    "src": "assets/images/logo-mark.webp",
+    "src": "assets/images/logo-mark.webp?v=2",
     "alt": "ICT — Технологии промышленной чистоты"
   },
   "hero": {
