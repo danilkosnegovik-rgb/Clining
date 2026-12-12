@@ -802,7 +802,7 @@
   });
 
   // Mobile locked slide carousels (Care + Guarantees — cards never drag loosely)
-  function bindLockedCarousel(trackId, dotsContainerId, itemSelector) {
+  function bindLockedCarousel(trackId, dotsContainerId, itemSelector, showArrows = true) {
     const track = document.getElementById(trackId);
     const dotsWrap = document.getElementById(dotsContainerId);
     if (!track || !dotsWrap) return;
@@ -819,23 +819,25 @@
       dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
     }
 
-    // Add crisp Prev / Next arrow buttons around dots for mobile
-    const prevBtn = document.createElement('button');
-    prevBtn.type = 'button';
-    prevBtn.className = 'carousel-arrow';
-    prevBtn.setAttribute('aria-label', 'Предыдущая карточка');
-    prevBtn.textContent = '←';
-    prevBtn.addEventListener('click', () => setActive(current - 1));
+    if (showArrows) {
+      // Add crisp Prev / Next arrow buttons around dots for mobile
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'carousel-arrow';
+      prevBtn.setAttribute('aria-label', 'Предыдущая карточка');
+      prevBtn.textContent = '←';
+      prevBtn.addEventListener('click', () => setActive(current - 1));
 
-    const nextBtn = document.createElement('button');
-    nextBtn.type = 'button';
-    nextBtn.className = 'carousel-arrow';
-    nextBtn.setAttribute('aria-label', 'Следующая карточка');
-    nextBtn.textContent = '→';
-    nextBtn.addEventListener('click', () => setActive(current + 1));
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'carousel-arrow';
+      nextBtn.setAttribute('aria-label', 'Следующая карточка');
+      nextBtn.textContent = '→';
+      nextBtn.addEventListener('click', () => setActive(current + 1));
 
-    dotsWrap.prepend(prevBtn);
-    dotsWrap.appendChild(nextBtn);
+      dotsWrap.prepend(prevBtn);
+      dotsWrap.appendChild(nextBtn);
+    }
 
     dots.forEach((dot) => {
       dot.addEventListener('click', () => setActive(Number(dot.dataset.index || 0)));
@@ -862,8 +864,8 @@
     setActive(0);
   }
 
-  bindLockedCarousel('careTrack', 'careDots', '.care-card');
-  bindLockedCarousel('guaranteesTrack', 'guaranteesDots', '.guarantee-card');
+  bindLockedCarousel('careTrack', 'careDots', '.care-card', true);
+  bindLockedCarousel('guaranteesTrack', 'guaranteesDots', '.guarantee-card', false);
 
   // Services Category Filter Bar
   (function bindServicesFilter() {
