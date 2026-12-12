@@ -133,28 +133,41 @@
 
     spiralGroup.add(outerOrangeSpiral, midMetalSpiral, innerDarkSpiral);
 
-    // 4. 3D Extruded "ICT" monogram on the right side
+    // 4. 3D Extruded "ICT" monogram on the right side (uniform rounded tubular style & height matching C)
     const ictGroup = new THREE.Group();
     ictGroup.position.set(0.35, 0.32, 0.05);
     logoGroup.add(ictGroup);
 
-    // Letter I
-    const letterI = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.25, 0.28), brushedMetal);
+    const strokeR = 0.145;
+    const cRadius = 0.54; // outer vertical span: +-(cRadius + strokeR) = +-0.685 (height 1.37)
+
+    // Letter I (same rounded tubular thickness & exact height as C)
+    const letterI = new THREE.Mesh(new THREE.CapsuleGeometry(strokeR, cRadius * 2, 12, 24), brushedMetal);
     letterI.position.set(0, 0, 0);
     ictGroup.add(letterI);
 
-    // Letter C (partial torus arc)
-    const cGeo = new THREE.TorusGeometry(0.54, 0.145, 14, 36, Math.PI * 1.48);
+    // Letter C (partial torus arc + rounded sphere endcaps to match CapsuleGeometry)
+    const cArc = Math.PI * 1.48;
+    const cRot = Math.PI * 0.26;
+    const cGeo = new THREE.TorusGeometry(cRadius, strokeR, 16, 40, cArc);
     const letterC = new THREE.Mesh(cGeo, brushedMetal);
     letterC.position.set(0.95, 0, 0);
-    letterC.rotation.z = Math.PI * 0.26;
+    letterC.rotation.z = cRot;
     ictGroup.add(letterC);
 
-    // Letter T
-    const tTop = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.24, 0.28), brushedMetal);
-    tTop.position.set(2.05, 0.5, 0);
-    const tStem = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.15, 0.28), brushedMetal);
-    tStem.position.set(2.05, -0.05, 0);
+    const capGeo = new THREE.SphereGeometry(strokeR, 16, 16);
+    [cRot, cRot + cArc].forEach((ang) => {
+      const cap = new THREE.Mesh(capGeo, brushedMetal);
+      cap.position.set(0.95 + Math.cos(ang) * cRadius, Math.sin(ang) * cRadius, 0);
+      ictGroup.add(cap);
+    });
+
+    // Letter T (same rounded tubular thickness & exact height as C and I)
+    const tTop = new THREE.Mesh(new THREE.CapsuleGeometry(strokeR, 0.82, 12, 24), brushedMetal);
+    tTop.rotation.z = Math.PI / 2;
+    tTop.position.set(2.12, cRadius, 0);
+    const tStem = new THREE.Mesh(new THREE.CapsuleGeometry(strokeR, cRadius * 2, 12, 24), brushedMetal);
+    tStem.position.set(2.12, 0, 0);
     ictGroup.add(tTop, tStem);
 
     // Center the whole composition cleanly inside viewport

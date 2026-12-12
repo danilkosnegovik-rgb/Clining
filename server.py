@@ -25,8 +25,10 @@ from urllib.parse import parse_qs, urlparse
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(ROOT_DIR, '.env')
 IMAGES_DIR = os.path.join(ROOT_DIR, 'assets', 'images')
+VIDEOS_DIR = os.path.join(ROOT_DIR, 'assets', 'videos')
 MEDIA_JSON_PATH = os.path.join(ROOT_DIR, 'data', 'media.json')
 SERVICES_JSON_PATH = os.path.join(ROOT_DIR, 'data', 'services.json')
+CONFIG_JSON_PATH = os.path.join(ROOT_DIR, 'data', 'site-config.json')
 
 BLOCKED_PREFIXES = ('/.env', '/.git', '/server.py', '/AGENTS.md', '/admin/api/env.php', '/admin/api/config.')
 
@@ -174,8 +176,14 @@ class ICTHandler(SimpleHTTPRequestHandler):
         if parsed.path == '/admin/api/upload.php':
             self.handle_upload_post()
             return
+        if parsed.path == '/admin/api/upload-video.php':
+            self.handle_upload_video_post()
+            return
         if parsed.path == '/admin/api/save-services.php':
             self.handle_save_services_post()
+            return
+        if parsed.path == '/admin/api/save-config.php':
+            self.handle_save_config_post()
             return
         self.send_json(404, {'ok': False, 'error': 'Not found'})
 
@@ -317,6 +325,66 @@ class ICTHandler(SimpleHTTPRequestHandler):
 
         self.send_json(200, {'ok': True, 'path': saved_path})
 
+    def handle_upload_video_post(self):
+        if not self.require_auth():
+            return
+        os.makedirs(VIDEOS_DIR, exist_ok=True)
+        ctype = self.headers.get('Content-Type', '')
+        if 'multipart/form-data' not in ctype:
+            self.send_json(400, {'ok': False, 'error': 'Ожидается multipart/form-data'})
+            return
+
+        length = int(self.headers.get('Content-Length', '0') or '0')
+        if length > 70 * 1024 * 1024:
+            self.send_json(413, {'ok': False, 'error': 'Видео превышает 64 МБ. Сожмите файл перед загрузкой.'})
+            return
+
+        body = self.rfile.read(length)
+        header_bytes = f'Content-Type: {ctype}\r\nMIME-Version: 1.0\r\n\r\n'.encode('utf-8')
+        msg = BytesParser(policy=email_default_policy).parsebytes(header_bytes + body)
+
+        fields = {}
+        file_bytes = None
+        file_name = None
+        for part in msg.iter_parts():
+            name = part.get_param('name', header='content-disposition')
+            if not name:
+                continue
+            filename = part.get_filename()
+            if filename:
+                file_bytes = part.get_payload(decode=True)
+                file_name = filename
+            else:
+                fields[name] = part.get_content()
+
+        if file_bytes is None:
+            self.send_json(400, {'ok': False, 'error': 'Видеофайл не найден в запросе'})
+            return
+
+        orig_name = fields.get('filename') or file_name or 'video.mp4'
+        ext = os.path.splitext(orig_name)[1].lower().lstrip('.')
+        if ext not in ('mp4', 'webm', 'mov', 'm4v'):
+            self.send_json(400, {'ok': False, 'error': 'Поддерживаются только MP4, WebM, MOV'})
+            return
+        if ext == 'm4v':
+            ext = 'mp4'
+
+        base = re.sub(r'[^a-zA-Z0-9_-]', '', os.path.splitext(orig_name)[0]) or f'video-{int(time.time())}'
+        fname = f'{base}.{ext}'
+        dst = os.path.join(VIDEOS_DIR, fname)
+        with open(dst, 'wb') as out:
+            out.write(file_bytes)
+
+        rel_path = f'assets/videos/{fname}'
+        media_json = fields.get('mediaJson')
+        if media_json:
+            decoded = json.loads(media_json)
+            with open(MEDIA_JSON_PATH, 'w', encoding='utf-8') as f:
+                json.dump(decoded, f, ensure_ascii=False, indent=2)
+                f.write('\n')
+
+        self.send_json(200, {'ok': True, 'path': rel_path})
+
     def handle_save_services_post(self):
         if not self.require_auth():
             return
@@ -325,6 +393,18 @@ class ICTHandler(SimpleHTTPRequestHandler):
             self.send_json(400, {'ok': False, 'error': 'Некорректная структура services.json'})
             return
         with open(SERVICES_JSON_PATH, 'w', encoding='utf-8') as f:
+            json.dump(decoded, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+        self.send_json(200, {'ok': True})
+
+    def handle_save_config_post(self):
+        if not self.require_auth():
+            return
+        decoded = self.read_json_body()
+        if not isinstance(decoded, dict) or not isinstance(decoded.get('company'), dict):
+            self.send_json(400, {'ok': False, 'error': 'Некорректная структура site-config.json'})
+            return
+        with open(CONFIG_JSON_PATH, 'w', encoding='utf-8') as f:
             json.dump(decoded, f, ensure_ascii=False, indent=2)
             f.write('\n')
         self.send_json(200, {'ok': True})

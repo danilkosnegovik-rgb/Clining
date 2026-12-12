@@ -12,7 +12,7 @@
     {
       "id": "work-video-1",
       "type": "video",
-      "src": "assets/videos/post-construction.mp4",
+      "src": "assets/videos/post-construction.mp4?v=3",
       "title": "Послестроительная уборка",
       "caption": "Видео с выполненного объекта ICT"
     },

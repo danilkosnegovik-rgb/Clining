@@ -3,7 +3,8 @@
 
   const STORAGE_KEYS = {
     media: 'ict_preview_media_v1',
-    services: 'ict_preview_services_v1'
+    services: 'ict_preview_services_v1',
+    config: 'ict_preview_config_v1'
   };
 
   const ICONS = {
@@ -21,6 +22,7 @@
   };
 
   let galleryItems = [];
+  let baseTelegramHref = 'https://t.me/Ict_pro_ru';
 
   async function fetchJson(url) {
     const res = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' });
@@ -49,13 +51,90 @@
 
     const setText = (id, val) => {
       const el = document.getElementById(id);
-      if (el && val) el.textContent = val;
+      if (el && val !== undefined && val !== '') el.textContent = val;
+    };
+    const setSel = (sel, val) => {
+      const el = document.querySelector(sel);
+      if (el && val !== undefined && val !== '') el.textContent = val;
     };
 
+    setSel('.brand-title', cfg.company?.shortName);
+    setSel('.brand-subtitle', cfg.company?.fullName);
+    setSel('.hero-title', cfg.company?.heroTitle);
     setText('heroCity', cfg.company?.city);
     setText('heroTagline', cfg.company?.tagline);
+    setSel('.min-order-note', cfg.company?.priceNote);
+    setSel('.footer-note', cfg.company?.footerNote);
     setText('worksNote', cfg.works?.note);
     setText('legalInfo', cfg.company?.legalInfo);
+
+    // Care section
+    if (cfg.care) {
+      setSel('#care .section-title', cfg.care.title);
+      const careCards = document.querySelectorAll('#careTrack .care-card');
+      (cfg.care.cards || []).forEach((data, idx) => {
+        const card = careCards[idx];
+        if (!card) return;
+        const pill = card.querySelector('.care-pill');
+        const title = card.querySelector('.care-title');
+        const text = card.querySelector('.care-text');
+        const tags = card.querySelectorAll('.care-tag');
+        const img = card.querySelector('.care-visual img');
+        if (pill && data.pill) pill.textContent = data.pill;
+        if (title && data.title) title.textContent = data.title;
+        if (text && data.text) text.textContent = data.text;
+        if (tags[0] && data.tag1) tags[0].textContent = data.tag1;
+        if (tags[1] && data.tag2) tags[1].textContent = data.tag2;
+        if (img && data.image) img.src = data.image;
+      });
+    }
+
+    // How section
+    if (cfg.how) {
+      setSel('#how .section-title', cfg.how.title);
+      setSel('#how .section-lead', cfg.how.lead);
+      const stepRows = document.querySelectorAll('#how .step-row');
+      (cfg.how.steps || []).forEach((data, idx) => {
+        const row = stepRows[idx];
+        if (!row) return;
+        const h3 = row.querySelector('h3');
+        const p = row.querySelector('p');
+        if (h3 && data.title) h3.textContent = data.title;
+        if (p && data.text) p.textContent = data.text;
+      });
+    }
+
+    // Contract section
+    if (cfg.contract) {
+      setSel('#contract .section-title', cfg.contract.title);
+      setSel('#contract .section-lead', cfg.contract.lead);
+      setSel('#contract .contract-callout', cfg.contract.callout);
+      const contractCards = document.querySelectorAll('#contract .contract-card');
+      (cfg.contract.cards || []).forEach((data, idx) => {
+        const card = contractCards[idx];
+        if (!card) return;
+        const lbl = card.querySelector('.contract-step-label');
+        const h3 = card.querySelector('h3');
+        const p = card.querySelector('p');
+        if (lbl && data.label) lbl.textContent = data.label;
+        if (h3 && data.title) h3.textContent = data.title;
+        if (p && data.text) p.textContent = data.text;
+      });
+    }
+
+    // Guarantees section
+    if (cfg.guarantees) {
+      setSel('#guarantees .section-title', cfg.guarantees.title);
+      const gCards = document.querySelectorAll('#guaranteesTrack .guarantee-card');
+      (cfg.guarantees.cards || []).forEach((data, idx) => {
+        const card = gCards[idx];
+        if (!card) return;
+        const h3 = card.querySelector('h3');
+        const p = card.querySelector('p');
+        if (h3 && data.title) h3.textContent = data.title;
+        if (p && data.text) p.textContent = data.text;
+      });
+    }
 
     const c = cfg.contacts || {};
     setText('contactPhone1Text', c.phonePrimaryDisplay);
@@ -73,9 +152,20 @@
     }
     if (c.telegramHref) {
       document.querySelectorAll('.js-tg-cta').forEach((el) => el.setAttribute('href', c.telegramHref));
+      baseTelegramHref = c.telegramHref;
+      if (typeof window.__ictRecalc === 'function') window.__ictRecalc();
     }
     if (c.emailHref) {
       document.querySelectorAll('.js-email-cta').forEach((el) => el.setAttribute('href', c.emailHref));
+    }
+    if (c.avitoHref) {
+      document.getElementById('btnAvitoLink')?.setAttribute('href', c.avitoHref);
+    }
+    if (c.yandexMapsHref) {
+      document.getElementById('btnYandexMapsLink')?.setAttribute('href', c.yandexMapsHref);
+    }
+    if (c.yandexBusinessHref) {
+      document.getElementById('btnYandexBusinessLink')?.setAttribute('href', c.yandexBusinessHref);
     }
 
     if (Array.isArray(cfg.faq)) renderFaq(cfg.faq);
@@ -159,6 +249,7 @@
 
       const block = document.createElement('div');
       block.className = 'service-category-block';
+      block.dataset.category = cat.id;
 
       const head = document.createElement('div');
       head.className = 'service-category-head';
@@ -534,6 +625,75 @@
   bindLockedCarousel('careTrack', 'careDots', '.care-card');
   bindLockedCarousel('guaranteesTrack', 'guaranteesDots', '.guarantee-card');
 
+  // Services Category Filter Bar
+  (function bindServicesFilter() {
+    const bar = document.getElementById('servicesFilterBar');
+    if (!bar) return;
+    bar.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        bar.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        const filter = btn.dataset.filter || 'all';
+        document.querySelectorAll('#servicesCategories .service-category-block').forEach((block) => {
+          block.hidden = filter !== 'all' && block.dataset.category !== filter;
+        });
+      });
+    });
+  })();
+
+  // Interactive Quick Cost Calculator
+  (function bindCalculator() {
+    const range = document.getElementById('calcAreaRange');
+    const areaVal = document.getElementById('calcAreaVal');
+    const totalEl = document.getElementById('calcTotalPrice');
+    const sumEl = document.getElementById('calcSummary');
+    const tgBtn = document.getElementById('calcTgBtn');
+    const pillsWrap = document.getElementById('calcTypePills');
+    if (!range || !areaVal || !totalEl || !sumEl || !pillsWrap) return;
+
+    let rate = 200;
+    let minPrice = 15000;
+    let label = 'Уборка квартиры';
+
+    function recalc() {
+      const area = Number(range.value) || 60;
+      areaVal.textContent = `${area} м²`;
+      let extrasSum = 0;
+      const extrasNames = [];
+      document.querySelectorAll('.calc-extra-input:checked').forEach((el) => {
+        extrasSum += Number(el.dataset.price || 0);
+        if (el.dataset.name) extrasNames.push(el.dataset.name);
+      });
+      const baseSum = Math.max(minPrice, area * rate);
+      const total = baseSum + extrasSum;
+      totalEl.textContent = `от ${total.toLocaleString('ru-RU')} ₽`;
+      const summaryText = `${label} · ${area} м²${extrasNames.length ? ' + ' + extrasNames.join(', ') : ''}`;
+      sumEl.textContent = summaryText;
+      if (tgBtn) {
+        const msg = encodeURIComponent(`Здравствуйте! Предварительный расчёт с сайта ICT: ${summaryText} (ориентировочно от ${total.toLocaleString('ru-RU')} ₽).`);
+        const sep = baseTelegramHref.includes('?') ? '&' : '?';
+        tgBtn.setAttribute('href', `${baseTelegramHref}${sep}text=${msg}`);
+      }
+    }
+
+    window.__ictRecalc = recalc;
+
+    pillsWrap.querySelectorAll('.calc-type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pillsWrap.querySelectorAll('.calc-type-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        rate = Number(btn.dataset.rate || 200);
+        minPrice = Number(btn.dataset.min || 0);
+        label = btn.dataset.label || btn.textContent.trim();
+        recalc();
+      });
+    });
+
+    range.addEventListener('input', recalc);
+    document.querySelectorAll('.calc-extra-input').forEach((el) => el.addEventListener('change', recalc));
+    recalc();
+  })();
+
   // Mobile Menu Burger
   burgerBtn?.addEventListener('click', () => {
     const expanded = burgerBtn.getAttribute('aria-expanded') === 'true';
@@ -558,7 +718,8 @@
         fetchJson('data/services.json')
       ]);
 
-      applySiteConfig(config);
+      const localConfig = loadLocalOverride(STORAGE_KEYS.config);
+      applySiteConfig(localConfig || config);
 
       const localMedia = loadLocalOverride(STORAGE_KEYS.media);
       renderMedia(localMedia || media);

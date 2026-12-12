@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=6">
   <link rel="stylesheet" href="css/motion.css?v=3">
 </head>
 <body>
@@ -94,6 +94,30 @@
       </div>
     </section>
 
+    <!-- Trust Strip -->
+    <section class="trust-strip" id="trustStrip" aria-label="Ключевые преимущества">
+      <div class="container">
+        <div class="trust-grid">
+          <div class="trust-item">
+            <div class="trust-val">Договор + ЭДО</div>
+            <div class="trust-lbl">Все закрывающие документы для юрлиц и ИП</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-val">Химия KIEHL</div>
+            <div class="trust-lbl">Профессиональные составы и роторная техника</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-val">СПб и ЛО</div>
+            <div class="trust-lbl">Оперативный выезд бригады на объект</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-val">Цена в договоре</div>
+            <div class="trust-lbl">Фиксируем смету до начала уборки</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Services Section (Categorized 2-column Cards on Desktop & Mobile) -->
     <section class="section" id="services">
       <div class="container">
@@ -105,6 +129,13 @@
           <p class="section-side-note">Нажмите «Подробнее», чтобы узнать состав работ, что не входит и прайс на дополнительные услуги.</p>
         </div>
 
+        <div class="services-filter-bar" id="servicesFilterBar" role="tablist" aria-label="Фильтр категорий услуг">
+          <button type="button" class="filter-pill is-active" data-filter="all">Все услуги</button>
+          <button type="button" class="filter-pill" data-filter="business">Для бизнеса</button>
+          <button type="button" class="filter-pill" data-filter="home">Для дома и квартир</button>
+          <button type="button" class="filter-pill" data-filter="special">Специальные услуги</button>
+        </div>
+
         <div class="services-categories" id="servicesCategories">
           <!-- Rendered dynamically from data/services.json -->
         </div>
@@ -112,6 +143,60 @@
         <p class="min-order-note">
           Точную смету фиксируем после осмотра объекта и согласования перечня работ.
         </p>
+      </div>
+    </section>
+
+    <!-- Quick Interactive Cost Calculator -->
+    <section class="section calc-section" id="calculator">
+      <div class="container">
+        <div class="section-eyebrow">ОНЛАЙН-РАСЧЁТ ЗА 30 СЕКУНД</div>
+        <h2 class="section-title">Предварительный расчёт стоимости</h2>
+
+        <div class="calc-card">
+          <div class="calc-controls">
+            <div class="calc-label">Тип уборки</div>
+            <div class="calc-type-pills" id="calcTypePills">
+              <button type="button" class="calc-type-btn is-active" data-rate="200" data-min="15000" data-label="Уборка квартиры">Квартира</button>
+              <button type="button" class="calc-type-btn" data-rate="200" data-min="0" data-label="Уборка дома / коттеджа">Дом / коттедж</button>
+              <button type="button" class="calc-type-btn" data-rate="350" data-min="0" data-label="Послестроительная уборка">После ремонта</button>
+              <button type="button" class="calc-type-btn" data-rate="400" data-min="0" data-label="Генеральная уборка">Генеральная</button>
+              <button type="button" class="calc-type-btn" data-rate="200" data-min="0" data-label="Промышленный клининг / офис">Бизнес / офис</button>
+            </div>
+
+            <div class="calc-range-head">
+              <span class="calc-label-inline">Площадь помещения</span>
+              <strong class="calc-area-val" id="calcAreaVal">60 м²</strong>
+            </div>
+            <input type="range" id="calcAreaRange" class="calc-range" min="20" max="500" step="10" value="60" aria-label="Площадь помещения в квадратных метрах">
+
+            <div class="calc-extras">
+              <label class="calc-extra-chip">
+                <input type="checkbox" class="calc-extra-input" data-price="3000" data-name="мойка окон">
+                <span>Мойка окон (+3 000 ₽)</span>
+              </label>
+              <label class="calc-extra-chip">
+                <input type="checkbox" class="calc-extra-input" data-price="5000" data-name="химчистка">
+                <span>Химчистка (+5 000 ₽)</span>
+              </label>
+              <label class="calc-extra-chip">
+                <input type="checkbox" class="calc-extra-input" data-price="4000" data-name="срочный выезд">
+                <span>Срочный выезд (+4 000 ₽)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="calc-result">
+            <div>
+              <div class="calc-result-eyebrow">ОРИЕНТИРОВОЧНАЯ СМЕТА</div>
+              <div class="calc-result-price" id="calcTotalPrice">от 15 000 ₽</div>
+              <div class="calc-result-summary" id="calcSummary">Уборка квартиры · 60 м²</div>
+            </div>
+            <div class="calc-result-actions">
+              <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="btn btn-primary calc-tg-btn" id="calcTgBtn">Отправить расчёт в Telegram →</a>
+              <p class="calc-result-note">Точную стоимость фиксируем в договоре после уточнения деталей</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -298,6 +383,45 @@
         </div>
       </div>
     </section>
+
+    <!-- External Platforms & Reviews Buttons (Avito, Yandex Maps, Yandex Business) -->
+    <section class="section section-alt platforms-section" id="platforms" aria-label="Отзывы и профили компании на площадках">
+      <div class="container">
+        <div class="platforms-box">
+          <div class="platforms-head">
+            <div class="section-eyebrow">ОТЗЫВЫ И РЕПУТАЦИЯ</div>
+            <h2 class="section-title platforms-title">Мы на независимых площадках</h2>
+            <p class="platforms-lead">Посмотрите реальные отзывы клиентов, карточку компании и актуальные предложения на проверенных сервисах.</p>
+          </div>
+          <div class="platforms-actions">
+            <a href="https://www.avito.ru/" target="_blank" rel="noopener" class="platform-btn platform-btn-avito" id="btnAvitoLink">
+              <span class="platform-btn-badge">★</span>
+              <span class="platform-btn-text">
+                <strong>Отзывы на Авито</strong>
+                <span>Объявления и оценки клиентов</span>
+              </span>
+              <span class="platform-btn-arrow">→</span>
+            </a>
+            <a href="https://yandex.ru/maps/" target="_blank" rel="noopener" class="platform-btn platform-btn-ymaps" id="btnYandexMapsLink">
+              <span class="platform-btn-badge">Я</span>
+              <span class="platform-btn-text">
+                <strong>Яндекс Карты</strong>
+                <span>Профиль компании и рейтинг</span>
+              </span>
+              <span class="platform-btn-arrow">→</span>
+            </a>
+            <a href="https://business.yandex.ru/" target="_blank" rel="noopener" class="platform-btn platform-btn-ybiz" id="btnYandexBusinessLink">
+              <span class="platform-btn-badge">Б</span>
+              <span class="platform-btn-text">
+                <strong>Яндекс Бизнес</strong>
+                <span>Официальная карточка организации</span>
+              </span>
+              <span class="platform-btn-arrow">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Contacts & Footer -->
@@ -347,6 +471,12 @@
 
   <!-- Floating Scroll-to-Top Button -->
   <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Наверх" hidden>↑</button>
+
+  <!-- Mobile Floating Quick-Contact Bar -->
+  <div class="mobile-quick-bar" id="mobileQuickBar" aria-label="Быстрая связь">
+    <a href="tel:+79113907700" class="mobile-quick-btn mobile-quick-call js-phone-cta">Позвонить</a>
+    <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="mobile-quick-btn mobile-quick-tg js-tg-cta">Telegram</a>
+  </div>
 
   <!-- MODAL 1: Service Details Modal -->
   <div class="modal-backdrop" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle" hidden>
@@ -424,8 +554,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
-  <script src="js/hero-3d.js?v=4" defer></script>
-  <script src="js/app.js?v=5" defer></script>
+  <script src="js/hero-3d.js?v=5" defer></script>
+  <script src="js/app.js?v=7" defer></script>
   <script src="js/motion.js?v=3" defer></script>
 </body>
 </html>

@@ -376,6 +376,7 @@ code {
 
 .field input,
 .field select,
+.field textarea,
 .dynamic-row input,
 .extra-editor-row input,
 .extra-editor-row select {
@@ -389,12 +390,51 @@ code {
   background: #FFFFFF;
 }
 
+.field textarea {
+  resize: vertical;
+  min-height: 68px;
+}
+
 .field input:focus,
+.field textarea:focus,
+.field select:focus,
 .dynamic-row input:focus,
 .extra-editor-row input:focus,
 .extra-editor-row select:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.config-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.config-subcard {
+  background: #FCF9F6;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.config-subcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
 }
 
 .checkbox-field {
@@ -492,11 +532,54 @@ code {
   border: 1px solid var(--border);
 }
 
-.photo-preview-box img {
+.photo-preview-box img,
+.photo-preview-box video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.upload-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-cream);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.upload-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
+  transition: width 0.15s ease;
+}
+
+.care-photo-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.care-photo-thumb {
+  width: 110px;
+  height: 136px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-cream);
+}
+
+.care-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .dropzone {
