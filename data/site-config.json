@@ -17,6 +17,7 @@
     "phoneSecondaryDisplay": "+7 (911) 919-58-45",
     "phoneSecondaryHref": "tel:+79119195845",
     "maxDisplay": "8 (911) 390-77-00",
+    "maxHref": "https://max.ru/",
     "telegramHandle": "@Ict_pro_ru",
     "telegramHref": "https://t.me/Ict_pro_ru",
     "emailDisplay": "ict-pro.spb@yandex.ru",

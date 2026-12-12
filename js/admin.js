@@ -876,6 +876,7 @@
       configState.contacts.phoneSecondaryHref = phoneToTelHref(v);
     });
     bindConfigInput('cfgMax', () => configState.contacts.maxDisplay, (v) => { configState.contacts.maxDisplay = v; });
+    bindConfigInput('cfgMaxHref', () => configState.contacts.maxHref, (v) => { configState.contacts.maxHref = v.trim(); });
     bindConfigInput('cfgTgHandle', () => configState.contacts.telegramHandle, (v) => { configState.contacts.telegramHandle = v; });
     bindConfigInput('cfgTgHref', () => configState.contacts.telegramHref, (v) => { configState.contacts.telegramHref = v; });
     bindConfigInput('cfgEmail', () => configState.contacts.emailDisplay, (v) => {

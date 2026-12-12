@@ -2660,3 +2660,61 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* Main & Modal Calculator Sub-actions (MAX + Copy to Clipboard) */
+.calc-result-subactions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.calc-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #FFF8F0;
+  font: 700 13px/1.15 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.calc-sub-btn:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 154, 77, 0.65);
+}
+
+.calc-sub-btn.is-copied {
+  background-color: #2E6F40;
+  border-color: #2E6F40;
+  color: #FFFFFF;
+}
+
+.modal-send-pill-copy {
+  cursor: pointer;
+  border-color: #C7AD95;
+  background-color: #F7EBDD;
+}
+
+.modal-send-pill-copy.is-copied {
+  background-color: #2E6F40;
+  border-color: #2E6F40;
+  color: #FFFFFF;
+}
+
+.mobile-quick-max {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 768px) {
+  .mobile-quick-btn {
+    padding: 10px 15px;
+    font-size: 12.5px;
+  }
+}

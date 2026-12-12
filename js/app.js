@@ -145,8 +145,9 @@
 
     if (c.phonePrimaryHref) {
       document.querySelectorAll('.js-phone-cta').forEach((el) => el.setAttribute('href', c.phonePrimaryHref));
-      document.getElementById('contactMax')?.setAttribute('href', c.phonePrimaryHref);
     }
+    const resolvedMaxHref = c.maxHref || c.phonePrimaryHref || 'https://max.ru/';
+    document.querySelectorAll('.js-max-cta').forEach((el) => el.setAttribute('href', resolvedMaxHref));
     if (c.phoneSecondaryHref) {
       document.getElementById('contactPhone2')?.setAttribute('href', c.phoneSecondaryHref);
     }
@@ -370,7 +371,49 @@
   const serviceModalCalcReset = document.getElementById('serviceModalCalcReset');
   const serviceModalTgBtn = document.getElementById('serviceModalTgBtn');
   const serviceModalMailBtn = document.getElementById('serviceModalMailBtn');
+  const serviceModalCopyBtn = document.getElementById('serviceModalCopyBtn');
   const serviceModalExtras = document.getElementById('serviceModalExtras');
+
+  async function copyEstimateToClipboard(text, btnEl) {
+    if (!text) return;
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {
+        ok = false;
+      }
+    }
+    if (btnEl) {
+      const orig = btnEl.dataset.origLabel || btnEl.textContent;
+      btnEl.dataset.origLabel = orig;
+      btnEl.textContent = ok ? '✓ Скопировано!' : 'Не удалось скопировать';
+      if (ok) btnEl.classList.add('is-copied');
+      clearTimeout(btnEl._copyTimer);
+      btnEl._copyTimer = setTimeout(() => {
+        btnEl.textContent = orig;
+        btnEl.classList.remove('is-copied');
+      }, 2200);
+    }
+  }
   const serviceModalExtrasBarSum = document.getElementById('serviceModalExtrasBarSum');
   const serviceModalBackToPrice = document.getElementById('serviceModalBackToPrice');
   const serviceModalExtrasPlain = document.getElementById('serviceModalExtrasPlain');
@@ -722,6 +765,10 @@
         if (serviceModalMailBtn) {
           const baseMail = document.getElementById('contactEmailText')?.textContent?.trim() || 'ict-pro.spb@yandex.ru';
           serviceModalMailBtn.setAttribute('href', `mailto:${baseMail}?subject=${encodeURIComponent('Расчёт уборки ICT')}&body=${encodeURIComponent(msgText)}`);
+        }
+        if (serviceModalCopyBtn) {
+          const clipText = `Расчёт уборки ICT:\n${summaryDesc}\nОриентировочно: от ${total.toLocaleString('ru-RU')} ₽`;
+          serviceModalCopyBtn.onclick = () => copyEstimateToClipboard(clipText, serviceModalCopyBtn);
         }
       }
 
@@ -1125,6 +1172,7 @@
     const totalEl = document.getElementById('calcTotalPrice');
     const sumEl = document.getElementById('calcSummary');
     const tgBtn = document.getElementById('calcTgBtn');
+    const copyBtn = document.getElementById('calcCopyBtn');
     const pillsWrap = document.getElementById('calcTypePills');
     const extrasGrid = document.getElementById('calcExtrasGrid');
     const extrasClear = document.getElementById('calcExtrasClear');
@@ -1165,6 +1213,10 @@
         const msg = encodeURIComponent(`Здравствуйте! Предварительный расчёт с сайта ICT: ${summaryText} (ориентировочно от ${total.toLocaleString('ru-RU')} ₽).`);
         const sep = baseTelegramHref.includes('?') ? '&' : '?';
         tgBtn.setAttribute('href', `${baseTelegramHref}${sep}text=${msg}`);
+      }
+      if (copyBtn) {
+        const clipText = `Расчёт уборки ICT:\n${summaryText}\nОриентировочно: от ${total.toLocaleString('ru-RU')} ₽`;
+        copyBtn.onclick = () => copyEstimateToClipboard(clipText, copyBtn);
       }
     }
 
