@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=7">
+  <link rel="stylesheet" href="css/styles.css?v=8">
   <link rel="stylesheet" href="css/motion.css?v=3">
 </head>
 <body>
@@ -511,15 +511,24 @@
 
         <section class="modal-block">
           <div class="modal-extras-head">
-            <h4 class="modal-block-title">Дополнительные работы</h4>
-            <p class="modal-extras-note">Не включены в общую стоимость услуги — оплачиваются отдельно при заказе</p>
+            <h4 class="modal-block-title">Калькулятор и дополнительные работы</h4>
+            <p class="modal-extras-note">Укажите площадь (если требуется) и выберите количество доп. услуг — смета посчитается сразу</p>
           </div>
+          <div class="modal-calc-base" id="serviceModalCalcBase"></div>
           <div class="modal-extras-table" id="serviceModalExtras"></div>
+          <div class="modal-calc-summary" id="serviceModalCalcSummary">
+            <div class="modal-calc-summary-info">
+              <span class="modal-calc-summary-label">Предварительный расчёт</span>
+              <strong class="modal-calc-summary-total" id="serviceModalCalcTotal">от 0 ₽</strong>
+              <span class="modal-calc-summary-details" id="serviceModalCalcDetails"></span>
+            </div>
+            <button type="button" class="modal-calc-reset" id="serviceModalCalcReset">Сбросить</button>
+          </div>
         </section>
 
         <div class="modal-footer modal-footer-inline">
           <a href="tel:+79113907700" class="btn btn-primary js-phone-cta">Позвонить</a>
-          <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="btn btn-outline-dark js-tg-cta">Написать в Telegram</a>
+          <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="btn btn-outline-dark js-tg-cta" id="serviceModalTgBtn">Отправить расчёт в Telegram</a>
           <a href="mailto:ict-pro.spb@yandex.ru?subject=%D0%97%D0%B0%D1%8F%D0%B2%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D0%BA%D0%BB%D0%B8%D0%BD%D0%B8%D0%BD%D0%B3%20ICT" class="btn btn-outline-dark js-email-cta">Написать на почту</a>
         </div>
       </div>
@@ -555,7 +564,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script src="js/hero-3d.js?v=5" defer></script>
-  <script src="js/app.js?v=7" defer></script>
+  <script src="js/app.js?v=8" defer></script>
   <script src="js/motion.js?v=3" defer></script>
 </body>
 </html>

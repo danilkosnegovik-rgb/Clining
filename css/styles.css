@@ -2088,3 +2088,221 @@ button {
     padding-bottom: 66px;
   }
 }
+
+/* ==========================================================================
+   Interactive Service Modal Calculator (Area + Extra Quantity Steppers)
+   ========================================================================== */
+.modal-calc-base {
+  margin-bottom: 12px;
+}
+
+.modal-calc-base-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background-color: #F7ECE0;
+  border: 1px solid var(--border-cream);
+}
+
+.modal-calc-base-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.modal-calc-base-info strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.modal-calc-base-info span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.extra-row-calc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.extra-row-calc.is-selected {
+  background-color: #FFF4E8;
+  border-color: rgba(229, 107, 21, 0.45);
+}
+
+.extra-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.extra-row-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.extra-row-subtotal {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 72px;
+  text-align: right;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  background-color: #FFFDF9;
+  border: 1px solid #DCC8B4;
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.qty-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background-color: transparent;
+  color: var(--text-dark);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.qty-btn:hover {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.qty-input {
+  width: 44px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font: 800 14px/1 var(--font-sans);
+  color: var(--text-dark);
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.qty-input::-webkit-outer-spin-button,
+.qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.modal-calc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.modal-calc-toggle input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.modal-calc-summary {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background-color: #3A271E;
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.modal-calc-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.modal-calc-summary-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-light-muted);
+}
+
+.modal-calc-summary-total {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: #FF9A4D;
+  line-height: 1.1;
+}
+
+.modal-calc-summary-details {
+  font-size: 12.5px;
+  color: var(--text-light-muted);
+  line-height: 1.4;
+}
+
+.modal-calc-reset {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: var(--text-light);
+  font: 700 12.5px/1 var(--font-sans);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.modal-calc-reset:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 640px) {
+  .modal-calc-base-row,
+  .extra-row-calc {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .extra-row-controls {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+
+  .modal-calc-summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .modal-calc-summary-total {
+    font-size: 24px;
+  }
+}
