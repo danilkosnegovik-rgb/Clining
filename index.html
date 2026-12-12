@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=8">
+  <link rel="stylesheet" href="css/styles.css?v=10">
   <link rel="stylesheet" href="css/motion.css?v=3">
 </head>
 <body>
@@ -492,8 +492,15 @@
         <button type="button" class="modal-close" id="serviceModalClose" aria-label="Закрыть окно">&times;</button>
       </div>
 
+      <div class="modal-tabs-bar" id="serviceModalTabs" role="tablist" aria-label="Разделы услуги">
+        <button type="button" class="modal-tab-btn is-active" data-tab="included" role="tab" aria-selected="true">Что входит</button>
+        <button type="button" class="modal-tab-btn" data-tab="excluded" role="tab" aria-selected="false">Не входит</button>
+        <button type="button" class="modal-tab-btn modal-tab-calc" data-tab="calc" id="serviceModalTabThird" role="tab" aria-selected="false">Калькулятор</button>
+      </div>
+
       <div class="modal-body">
-        <section class="modal-block">
+        <!-- Tab 1: Included -->
+        <section class="modal-block modal-tab-pane" id="servicePaneIncluded" data-pane="included">
           <h4 class="modal-block-title">
             <span class="modal-block-dot modal-block-dot-included" aria-hidden="true"></span>
             Что входит в уборку
@@ -501,7 +508,8 @@
           <ul class="modal-checklist" id="serviceModalIncluded"></ul>
         </section>
 
-        <section class="modal-block modal-block-excluded">
+        <!-- Tab 2: Excluded -->
+        <section class="modal-block modal-block-excluded modal-tab-pane" id="servicePaneExcluded" data-pane="excluded" hidden>
           <h4 class="modal-block-title">
             <span class="modal-block-dot modal-block-dot-excluded" aria-hidden="true"></span>
             Важно: что не входит в услугу
@@ -509,26 +517,86 @@
           <ul class="modal-excluded-list" id="serviceModalExcluded"></ul>
         </section>
 
-        <section class="modal-block">
-          <div class="modal-extras-head">
-            <h4 class="modal-block-title">Калькулятор и дополнительные работы</h4>
-            <p class="modal-extras-note">Укажите площадь (если требуется) и выберите количество доп. услуг — смета посчитается сразу</p>
+        <!-- Tab 3A: Calculator (only for services where calculator applies) -->
+        <section class="modal-block modal-tab-pane" id="servicePaneCalc" data-pane="calc" hidden>
+          <div class="modal-subtabs" id="serviceModalSubtabs" role="tablist">
+            <button type="button" class="modal-subtab-btn is-active" data-subtab="price">Расчёт цены</button>
+            <button type="button" class="modal-subtab-btn" data-subtab="extras" id="serviceModalSubtabExtras">Доп. услуги (0)</button>
           </div>
-          <div class="modal-calc-base" id="serviceModalCalcBase"></div>
-          <div class="modal-extras-table" id="serviceModalExtras"></div>
-          <div class="modal-calc-summary" id="serviceModalCalcSummary">
-            <div class="modal-calc-summary-info">
-              <span class="modal-calc-summary-label">Предварительный расчёт</span>
-              <strong class="modal-calc-summary-total" id="serviceModalCalcTotal">от 0 ₽</strong>
-              <span class="modal-calc-summary-details" id="serviceModalCalcDetails"></span>
+
+          <!-- Sub-pane: Price calculation -->
+          <div class="modal-calc-card" id="serviceSubpanePrice">
+            <h4 class="modal-calc-heading">Расчёт ориентировочной стоимости</h4>
+
+            <div class="modal-calc-modes" id="serviceModalCalcModes" hidden></div>
+
+            <div class="modal-calc-area-block" id="serviceModalCalcAreaBlock">
+              <div class="modal-calc-area-row">
+                <label class="modal-calc-area-label" for="serviceModalAreaInput">Площадь объекта (м²):</label>
+                <input type="number" class="modal-calc-area-input" id="serviceModalAreaInput" min="10" max="2000" step="5" value="60">
+              </div>
+              <input type="range" class="modal-calc-area-range" id="serviceModalAreaRange" min="10" max="500" step="5" value="60" aria-label="Площадь объекта в квадратных метрах">
             </div>
-            <button type="button" class="modal-calc-reset" id="serviceModalCalcReset">Сбросить</button>
+
+            <div class="modal-calc-fixed-block" id="serviceModalCalcFixedBlock" hidden></div>
+
+            <div class="modal-calc-breakdown">
+              <div class="modal-calc-break-row" id="serviceModalBaseLine">
+                <span id="serviceModalBaseLabel">База:</span>
+                <strong id="serviceModalBaseVal">0 ₽</strong>
+              </div>
+              <div class="modal-calc-break-row">
+                <span>Дополнительные работы:</span>
+                <div class="modal-calc-extras-link-wrap">
+                  <strong id="serviceModalExtrasVal">0 ₽</strong>
+                  <button type="button" class="modal-calc-goto-extras" id="serviceModalGotoExtras">Выбрать →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-calc-total-box">
+              <div class="modal-calc-total-head">
+                <div>
+                  <span class="modal-calc-eyebrow">ОРИЕНТИРОВОЧНО</span>
+                  <div class="modal-calc-big-price" id="serviceModalCalcTotal">от 0 ₽</div>
+                </div>
+                <button type="button" class="modal-calc-reset-light" id="serviceModalCalcReset">Сбросить</button>
+              </div>
+              <p class="modal-calc-min-note" id="serviceModalCalcNote">Окончательная цена фиксируется после осмотра объекта и согласования работ.</p>
+            </div>
+
+            <div class="modal-calc-send">
+              <div class="modal-calc-send-label">Отправить расчёт удобным способом:</div>
+              <div class="modal-calc-send-row">
+                <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="modal-send-pill modal-send-pill-accent js-tg-cta" id="serviceModalTgBtn">Telegram</a>
+                <a href="tel:+79113907700" class="modal-send-pill js-phone-cta">Позвонить</a>
+                <a href="mailto:ict-pro.spb@yandex.ru" class="modal-send-pill js-email-cta" id="serviceModalMailBtn">Почта</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-pane: Extra services with quantity steppers -->
+          <div class="modal-extras-subpane" id="serviceSubpaneExtras" hidden>
+            <div class="modal-extras-table" id="serviceModalExtras"></div>
+            <div class="modal-extras-bar">
+              <span>Выбрано доп. работ: <strong id="serviceModalExtrasBarSum">0 ₽</strong></span>
+              <button type="button" class="modal-extras-back-btn" id="serviceModalBackToPrice">← К итогу</button>
+            </div>
           </div>
         </section>
 
-        <div class="modal-footer modal-footer-inline">
+        <!-- Tab 3B: Plain Extras List (for negotiable services WITHOUT calculator) -->
+        <section class="modal-block modal-tab-pane" id="servicePaneExtrasPlain" data-pane="extras-plain" hidden>
+          <div class="modal-extras-head">
+            <h4 class="modal-block-title">Дополнительные работы</h4>
+            <p class="modal-extras-note">Не включены в общую стоимость услуги — оплачиваются отдельно при заказе</p>
+          </div>
+          <div class="modal-extras-table" id="serviceModalExtrasPlain"></div>
+        </section>
+
+        <div class="modal-footer modal-footer-inline" id="serviceModalDefaultFooter">
           <a href="tel:+79113907700" class="btn btn-primary js-phone-cta">Позвонить</a>
-          <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="btn btn-outline-dark js-tg-cta" id="serviceModalTgBtn">Отправить расчёт в Telegram</a>
+          <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="btn btn-outline-dark js-tg-cta">Написать в Telegram</a>
           <a href="mailto:ict-pro.spb@yandex.ru?subject=%D0%97%D0%B0%D1%8F%D0%B2%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D0%BA%D0%BB%D0%B8%D0%BD%D0%B8%D0%BD%D0%B3%20ICT" class="btn btn-outline-dark js-email-cta">Написать на почту</a>
         </div>
       </div>
@@ -564,7 +632,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script src="js/hero-3d.js?v=5" defer></script>
-  <script src="js/app.js?v=9" defer></script>
+  <script src="js/app.js?v=10" defer></script>
   <script src="js/motion.js?v=3" defer></script>
 </body>
 </html>

@@ -338,19 +338,43 @@
     });
   }
 
-  // MODAL 1: Service Details + Interactive Calculator
+  // MODAL 1: Service Details + Sova-style Tabbed Calculator
   const serviceModal = document.getElementById('serviceModal');
   const serviceModalTitle = document.getElementById('serviceModalTitle');
   const serviceModalPrice = document.getElementById('serviceModalPrice');
   const serviceModalIcon = document.getElementById('serviceModalIcon');
   const serviceModalIncluded = document.getElementById('serviceModalIncluded');
   const serviceModalExcluded = document.getElementById('serviceModalExcluded');
-  const serviceModalCalcBase = document.getElementById('serviceModalCalcBase');
-  const serviceModalExtras = document.getElementById('serviceModalExtras');
+  const serviceModalTabs = document.getElementById('serviceModalTabs');
+  const serviceModalTabThird = document.getElementById('serviceModalTabThird');
+  const servicePaneIncluded = document.getElementById('servicePaneIncluded');
+  const servicePaneExcluded = document.getElementById('servicePaneExcluded');
+  const servicePaneCalc = document.getElementById('servicePaneCalc');
+  const servicePaneExtrasPlain = document.getElementById('servicePaneExtrasPlain');
+  const serviceModalSubtabs = document.getElementById('serviceModalSubtabs');
+  const serviceModalSubtabExtras = document.getElementById('serviceModalSubtabExtras');
+  const serviceSubpanePrice = document.getElementById('serviceSubpanePrice');
+  const serviceSubpaneExtras = document.getElementById('serviceSubpaneExtras');
+  const serviceModalCalcModes = document.getElementById('serviceModalCalcModes');
+  const serviceModalCalcAreaBlock = document.getElementById('serviceModalCalcAreaBlock');
+  const serviceModalAreaInput = document.getElementById('serviceModalAreaInput');
+  const serviceModalAreaRange = document.getElementById('serviceModalAreaRange');
+  const serviceModalCalcFixedBlock = document.getElementById('serviceModalCalcFixedBlock');
+  const serviceModalBaseLine = document.getElementById('serviceModalBaseLine');
+  const serviceModalBaseLabel = document.getElementById('serviceModalBaseLabel');
+  const serviceModalBaseVal = document.getElementById('serviceModalBaseVal');
+  const serviceModalExtrasVal = document.getElementById('serviceModalExtrasVal');
+  const serviceModalGotoExtras = document.getElementById('serviceModalGotoExtras');
   const serviceModalCalcTotal = document.getElementById('serviceModalCalcTotal');
-  const serviceModalCalcDetails = document.getElementById('serviceModalCalcDetails');
+  const serviceModalCalcNote = document.getElementById('serviceModalCalcNote');
   const serviceModalCalcReset = document.getElementById('serviceModalCalcReset');
   const serviceModalTgBtn = document.getElementById('serviceModalTgBtn');
+  const serviceModalMailBtn = document.getElementById('serviceModalMailBtn');
+  const serviceModalExtras = document.getElementById('serviceModalExtras');
+  const serviceModalExtrasBarSum = document.getElementById('serviceModalExtrasBarSum');
+  const serviceModalBackToPrice = document.getElementById('serviceModalBackToPrice');
+  const serviceModalExtrasPlain = document.getElementById('serviceModalExtrasPlain');
+  const serviceModalDefaultFooter = document.getElementById('serviceModalDefaultFooter');
   const serviceModalClose = document.getElementById('serviceModalClose');
 
   function parseNumericPrice(raw) {
@@ -358,22 +382,131 @@
     return cleaned ? Number(cleaned) : 0;
   }
 
-  function parseServiceBasePricing(service) {
+  function getServiceCalcConfig(service) {
+    const id = service.id || '';
     const label = String(service.priceLabel || '');
+
+    // Services where an automated calculator makes no sense (individual assessment / mostly negotiable)
+    if (id === 'post-fire' || id === 'post-treatment' || id === 'ozonation') {
+      return { enabled: false };
+    }
+
+    // Specialized calculator presets to prevent any double-counting with extras
+    if (id === 'rotary-floor-parking') {
+      return {
+        enabled: true,
+        mode: 'sqm',
+        modes: [
+          { label: 'Размывка бетонного пола — от 80 ₽/м²', short: 'Размывка бетонного пола', rate: 80, minPrice: 3000 },
+          { label: 'Нанесение полимерного покрытия — от 220 ₽/м²', short: 'Полимерное покрытие', rate: 220, minPrice: 3000 }
+        ],
+        minArea: 20,
+        maxArea: 1000,
+        step: 10,
+        defaultArea: 100,
+        excludeExtraPatterns: ['размывка бетонного пола', 'нанесение защитного полимерного', 'роторная чистка пола']
+      };
+    }
+
+    if (id === 'window-facade') {
+      return {
+        enabled: true,
+        mode: 'sqm',
+        rate: 40,
+        minPrice: 3000,
+        minArea: 20,
+        maxArea: 1000,
+        step: 10,
+        defaultArea: 100,
+        excludeExtraPatterns: ['очистка фасадов зданий']
+      };
+    }
+
+    if (id === 'dry-cleaning') {
+      const minMatch = label.match(/(\d[\d\s]*)\s*₽/);
+      return {
+        enabled: true,
+        mode: 'items',
+        minPrice: minMatch ? parseNumericPrice(minMatch[1]) : 5000,
+        excludeExtraPatterns: []
+      };
+    }
+
+    // Dynamic parsing for all m² services (picks up any price edits from Admin!)
     const sqmMatch = label.match(/(\d[\d\s]*)\s*₽\s*\/\s*м/i);
     if (sqmMatch) {
       const rate = parseNumericPrice(sqmMatch[1]);
       const rest = label.slice(sqmMatch.index + sqmMatch[0].length);
       const minMatch = rest.match(/(\d[\d\s]*)\s*₽/);
       const minPrice = minMatch ? parseNumericPrice(minMatch[1]) : 0;
-      const defaultArea = service.id === 'room-cleaning' ? 20 : 50;
-      return { mode: 'sqm', rate, minPrice, defaultArea };
+
+      if (id === 'industrial-cleaning') {
+        return {
+          enabled: true,
+          mode: 'sqm',
+          rate,
+          minPrice,
+          minArea: 20,
+          maxArea: 2000,
+          step: 10,
+          defaultArea: 100,
+          excludeExtraPatterns: ['уборка склада', 'уборка офиса', 'уборка ресторана']
+        };
+      }
+      if (id === 'apartments-cleaning') {
+        return {
+          enabled: true,
+          mode: 'sqm',
+          rate,
+          minPrice,
+          minArea: 20,
+          maxArea: 300,
+          step: 5,
+          defaultArea: 60,
+          excludeExtraPatterns: ['уборка 1–5-к', 'уборка 1-5-к']
+        };
+      }
+      if (id === 'houses-cottages-cleaning') {
+        return {
+          enabled: true,
+          mode: 'sqm',
+          rate,
+          minPrice,
+          minArea: 40,
+          maxArea: 600,
+          step: 10,
+          defaultArea: 120,
+          excludeExtraPatterns: ['уборка загородного дома']
+        };
+      }
+      if (id === 'room-cleaning') {
+        return {
+          enabled: true,
+          mode: 'sqm',
+          rate,
+          minPrice,
+          minArea: 10,
+          maxArea: 60,
+          step: 2,
+          defaultArea: 18,
+          excludeExtraPatterns: []
+        };
+      }
+      return {
+        enabled: true,
+        mode: 'sqm',
+        rate,
+        minPrice,
+        minArea: 20,
+        maxArea: 500,
+        step: 5,
+        defaultArea: 60,
+        excludeExtraPatterns: []
+      };
     }
-    const fixedMatch = label.match(/(\d[\d\s]*)\s*₽/);
-    if (fixedMatch) {
-      return { mode: 'fixed', basePrice: parseNumericPrice(fixedMatch[1]), minPrice: 0, defaultArea: 0 };
-    }
-    return { mode: 'negotiable', basePrice: 0, minPrice: 0, defaultArea: 0 };
+
+    // Any other service with "Цена договорная" -> no calculator
+    return { enabled: false };
   }
 
   function createQtyStepper(initialVal, step, onChange) {
@@ -437,203 +570,305 @@
       serviceModalExcluded.appendChild(li);
     });
 
-    // Calculator state for this modal
-    const baseCfg = parseServiceBasePricing(service);
-    let areaVal = baseCfg.mode === 'sqm' ? baseCfg.defaultArea : 0;
-    let includeBaseFixed = baseCfg.mode === 'fixed';
-    const extraStates = [];
-    let baseStepper = null;
-    let baseCheckbox = null;
+    const calcCfg = getServiceCalcConfig(service);
+    const allExtras = Array.isArray(service.extras) ? service.extras : [];
 
-    function recalcModal() {
-      let baseSum = 0;
-      const parts = [];
+    // Configure 3rd top tab: "Калькулятор" if enabled, else "Доп. услуги"
+    if (serviceModalTabThird) {
+      serviceModalTabThird.textContent = calcCfg.enabled ? 'Калькулятор' : 'Доп. услуги';
+      serviceModalTabThird.dataset.tab = calcCfg.enabled ? 'calc' : 'extras-plain';
+      serviceModalTabThird.classList.toggle('modal-tab-calc', calcCfg.enabled);
+    }
 
-      if (baseCfg.mode === 'sqm') {
-        if (areaVal > 0) {
-          baseSum = Math.max(baseCfg.minPrice, areaVal * baseCfg.rate);
-          parts.push(`${service.title} (${areaVal} м²)`);
-        }
-      } else if (baseCfg.mode === 'fixed') {
-        if (includeBaseFixed) {
-          baseSum = baseCfg.basePrice;
-          parts.push(service.title);
-        }
-      } else {
-        parts.push(`${service.title} (договорная)`);
-      }
+    function setMainTab(tabName) {
+      serviceModalTabs?.querySelectorAll('.modal-tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      if (servicePaneIncluded) servicePaneIncluded.hidden = tabName !== 'included';
+      if (servicePaneExcluded) servicePaneExcluded.hidden = tabName !== 'excluded';
+      if (servicePaneCalc) servicePaneCalc.hidden = tabName !== 'calc';
+      if (servicePaneExtrasPlain) servicePaneExtrasPlain.hidden = tabName !== 'extras-plain';
+      if (serviceModalDefaultFooter) serviceModalDefaultFooter.hidden = tabName === 'calc';
+      const modalBody = serviceModal.querySelector('.modal-body');
+      if (modalBody) modalBody.scrollTop = 0;
+    }
 
-      let extrasSum = 0;
-      extraStates.forEach((st) => {
-        if (st.qty > 0 && st.unitPrice > 0) {
-          const sub = st.qty * st.unitPrice;
-          extrasSum += sub;
-          st.row.classList.add('is-selected');
-          st.subtotalEl.textContent = `= ${sub.toLocaleString('ru-RU')} ₽`;
-          parts.push(`${st.name} × ${st.qty} ${st.unit}`);
+    serviceModalTabs?.querySelectorAll('.modal-tab-btn').forEach((btn) => {
+      btn.onclick = () => setMainTab(btn.dataset.tab);
+    });
+
+    if (!calcCfg.enabled) {
+      // Render clean read-only extra services list (no calculator)
+      if (serviceModalExtrasPlain) {
+        serviceModalExtrasPlain.innerHTML = '';
+        if (allExtras.length === 0) {
+          serviceModalExtrasPlain.innerHTML = '<div class="extra-row"><span class="extra-name">Дополнительные работы согласовываются индивидуально</span><span class="extra-price">Цена договорная</span></div>';
         } else {
-          st.row.classList.remove('is-selected');
-          st.subtotalEl.textContent = '';
+          allExtras.forEach((extra) => {
+            const row = document.createElement('div');
+            row.className = 'extra-row';
+            const nameEl = document.createElement('span');
+            nameEl.className = 'extra-name';
+            nameEl.textContent = extra.name;
+            const priceEl = document.createElement('span');
+            priceEl.className = 'extra-price';
+            priceEl.textContent = formatPrice(extra.price, extra.unit);
+            row.appendChild(nameEl);
+            row.appendChild(priceEl);
+            serviceModalExtrasPlain.appendChild(row);
+          });
         }
+      }
+      setMainTab('included');
+    } else {
+      // Filter out base-rate duplicate rows from calculator extras
+      const excl = (calcCfg.excludeExtraPatterns || []).map((p) => p.toLowerCase());
+      const calcExtras = allExtras.filter((ex) => {
+        const lower = String(ex.name || '').toLowerCase();
+        return !excl.some((p) => lower.includes(p));
       });
 
-      const total = baseSum + extrasSum;
-      if (serviceModalCalcTotal) {
-        if (baseCfg.mode === 'negotiable') {
-          serviceModalCalcTotal.textContent = extrasSum > 0
-            ? `договорная + от ${extrasSum.toLocaleString('ru-RU')} ₽`
-            : 'Цена договорная';
+      let activeModeIdx = 0;
+      let areaVal = calcCfg.defaultArea || 60;
+      const extraStates = [];
+
+      function setSubtab(name) {
+        serviceModalSubtabs?.querySelectorAll('.modal-subtab-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.subtab === name);
+        });
+        if (serviceSubpanePrice) serviceSubpanePrice.hidden = name !== 'price';
+        if (serviceSubpaneExtras) serviceSubpaneExtras.hidden = name !== 'extras';
+      }
+
+      serviceModalSubtabs?.querySelectorAll('.modal-subtab-btn').forEach((b) => {
+        b.onclick = () => setSubtab(b.dataset.subtab);
+      });
+      if (serviceModalGotoExtras) serviceModalGotoExtras.onclick = () => setSubtab('extras');
+      if (serviceModalBackToPrice) serviceModalBackToPrice.onclick = () => setSubtab('price');
+
+      function getCurrentRateAndMin() {
+        if (Array.isArray(calcCfg.modes) && calcCfg.modes.length) {
+          const m = calcCfg.modes[activeModeIdx] || calcCfg.modes[0];
+          return { rate: m.rate, minPrice: m.minPrice || 0, modeLabel: m.short || m.label };
+        }
+        return { rate: calcCfg.rate || 0, minPrice: calcCfg.minPrice || 0, modeLabel: service.title };
+      }
+
+      function recalcModal() {
+        const { rate, minPrice, modeLabel } = getCurrentRateAndMin();
+        let baseRaw = 0;
+        let extrasSum = 0;
+        let selectedCount = 0;
+        const selectedParts = [];
+
+        extraStates.forEach((st) => {
+          if (st.qty > 0 && st.unitPrice > 0) {
+            const sub = st.qty * st.unitPrice;
+            extrasSum += sub;
+            selectedCount += 1;
+            st.row.classList.add('is-selected');
+            st.subtotalEl.textContent = `= ${sub.toLocaleString('ru-RU')} ₽`;
+            selectedParts.push(`${st.name} × ${st.qty} ${st.unit}`);
+          } else {
+            st.row.classList.remove('is-selected');
+            st.subtotalEl.textContent = '';
+          }
+        });
+
+        let total = 0;
+        let summaryDesc = '';
+
+        if (calcCfg.mode === 'sqm') {
+          baseRaw = areaVal * rate;
+          total = Math.max(minPrice, baseRaw + extrasSum);
+          if (serviceModalBaseLine) serviceModalBaseLine.hidden = false;
+          if (serviceModalBaseLabel) serviceModalBaseLabel.textContent = `База (${areaVal} м² × ${rate.toLocaleString('ru-RU')} ₽):`;
+          if (serviceModalBaseVal) serviceModalBaseVal.textContent = `${baseRaw.toLocaleString('ru-RU')} ₽`;
+          summaryDesc = `${modeLabel} (${areaVal} м²)${selectedParts.length ? ' + ' + selectedParts.join(' + ') : ''}`;
         } else {
+          // Itemized service (e.g. Dry cleaning with min callout)
+          total = Math.max(minPrice, extrasSum);
+          if (serviceModalBaseLine) serviceModalBaseLine.hidden = false;
+          if (serviceModalBaseLabel) serviceModalBaseLabel.textContent = 'Минимальный выезд:';
+          if (serviceModalBaseVal) serviceModalBaseVal.textContent = `${minPrice.toLocaleString('ru-RU')} ₽`;
+          summaryDesc = `${service.title}${selectedParts.length ? ': ' + selectedParts.join(' + ') : ' (базовый выезд)'}`;
+        }
+
+        if (serviceModalExtrasVal) serviceModalExtrasVal.textContent = `${extrasSum.toLocaleString('ru-RU')} ₽`;
+        if (serviceModalExtrasBarSum) serviceModalExtrasBarSum.textContent = `${extrasSum.toLocaleString('ru-RU')} ₽`;
+        if (serviceModalSubtabExtras) {
+          serviceModalSubtabExtras.textContent = selectedCount > 0
+            ? `Доп. услуги (${calcExtras.length}) · +${selectedCount}`
+            : `Доп. услуги (${calcExtras.length})`;
+        }
+
+        if (serviceModalCalcTotal) {
           serviceModalCalcTotal.textContent = `от ${total.toLocaleString('ru-RU')} ₽`;
         }
+
+        if (serviceModalCalcNote) {
+          serviceModalCalcNote.textContent = minPrice > 0
+            ? `Минимальная стоимость заказа — ${minPrice.toLocaleString('ru-RU')} ₽. Окончательная цена фиксируется после осмотра объекта и согласования работ.`
+            : 'Окончательная цена фиксируется после осмотра объекта и согласования работ.';
+        }
+
+        const msgText = `Здравствуйте! Расчёт с сайта ICT: ${summaryDesc} — ориентировочно от ${total.toLocaleString('ru-RU')} ₽.`;
+        if (serviceModalTgBtn) {
+          const sep = baseTelegramHref.includes('?') ? '&' : '?';
+          serviceModalTgBtn.setAttribute('href', `${baseTelegramHref}${sep}text=${encodeURIComponent(msgText)}`);
+        }
+        if (serviceModalMailBtn) {
+          const baseMail = document.getElementById('contactEmailText')?.textContent?.trim() || 'ict-pro.spb@yandex.ru';
+          serviceModalMailBtn.setAttribute('href', `mailto:${baseMail}?subject=${encodeURIComponent('Расчёт уборки ICT')}&body=${encodeURIComponent(msgText)}`);
+        }
       }
 
-      const summaryStr = parts.length ? parts.join(' + ') : 'Выберите площадь или дополнительные услуги';
-      if (serviceModalCalcDetails) {
-        serviceModalCalcDetails.textContent = summaryStr;
-      }
-
-      if (serviceModalTgBtn) {
-        const priceTxt = baseCfg.mode === 'negotiable'
-          ? (extrasSum > 0 ? `основная услуга договорная + доп. работы от ${extrasSum.toLocaleString('ru-RU')} ₽` : 'цена договорная')
-          : `ориентировочно от ${total.toLocaleString('ru-RU')} ₽`;
-        const msg = encodeURIComponent(`Здравствуйте! Расчёт с сайта ICT: ${summaryStr} (${priceTxt}).`);
-        const sep = baseTelegramHref.includes('?') ? '&' : '?';
-        serviceModalTgBtn.setAttribute('href', `${baseTelegramHref}${sep}text=${msg}`);
-      }
-    }
-
-    // Render base service control
-    if (serviceModalCalcBase) {
-      serviceModalCalcBase.innerHTML = '';
-      const baseRow = document.createElement('div');
-      baseRow.className = 'modal-calc-base-row';
-
-      const info = document.createElement('div');
-      info.className = 'modal-calc-base-info';
-
-      if (baseCfg.mode === 'sqm') {
-        const minNote = baseCfg.minPrice ? ` · минимум от ${baseCfg.minPrice.toLocaleString('ru-RU')} ₽` : '';
-        info.innerHTML = `<strong>Площадь объекта (м²)</strong><span>Основная услуга: от ${baseCfg.rate.toLocaleString('ru-RU')} ₽/м²${minNote}</span>`;
-        baseStepper = createQtyStepper(areaVal, 10, (val) => {
-          areaVal = val;
-          recalcModal();
-        });
-        baseRow.appendChild(info);
-        baseRow.appendChild(baseStepper.wrap);
-      } else if (baseCfg.mode === 'fixed') {
-        info.innerHTML = `<strong>Основная услуга: ${service.title}</strong><span>Базовая стоимость: от ${baseCfg.basePrice.toLocaleString('ru-RU')} ₽</span>`;
-        const lbl = document.createElement('label');
-        lbl.className = 'modal-calc-toggle';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = true;
-        cb.addEventListener('change', () => {
-          includeBaseFixed = cb.checked;
-          recalcModal();
-        });
-        baseCheckbox = cb;
-        const txt = document.createElement('span');
-        txt.textContent = 'Включить в расчёт';
-        lbl.appendChild(cb);
-        lbl.appendChild(txt);
-        baseRow.appendChild(info);
-        baseRow.appendChild(lbl);
-      } else {
-        info.innerHTML = `<strong>Основная услуга: ${service.title}</strong><span>Рассчитывается индивидуально · ниже можно посчитать доп. работы</span>`;
-        baseRow.appendChild(info);
-      }
-      serviceModalCalcBase.appendChild(baseRow);
-    }
-
-    // Render extras with quantity steppers
-    serviceModalExtras.innerHTML = '';
-    const extras = Array.isArray(service.extras) ? service.extras : [];
-    if (extras.length === 0) {
-      const emptyRow = document.createElement('div');
-      emptyRow.className = 'extra-row';
-      emptyRow.innerHTML = '<span class="extra-name">Дополнительные работы согласовываются индивидуально</span><span class="extra-price">Цена договорная</span>';
-      serviceModalExtras.appendChild(emptyRow);
-    } else {
-      extras.forEach((extra) => {
-        const unitPrice = parseNumericPrice(extra.price);
-        const row = document.createElement('div');
-        row.className = unitPrice > 0 ? 'extra-row extra-row-calc' : 'extra-row';
-
-        if (unitPrice > 0) {
-          const main = document.createElement('div');
-          main.className = 'extra-row-main';
-
-          const nameEl = document.createElement('span');
-          nameEl.className = 'extra-name';
-          nameEl.textContent = extra.name;
-
-          const priceEl = document.createElement('span');
-          priceEl.className = 'extra-price';
-          priceEl.textContent = formatPrice(extra.price, extra.unit);
-
-          main.appendChild(nameEl);
-          main.appendChild(priceEl);
-
-          const controls = document.createElement('div');
-          controls.className = 'extra-row-controls';
-
-          const subtotalEl = document.createElement('span');
-          subtotalEl.className = 'extra-row-subtotal';
-
-          const step = String(extra.unit || '').trim() === 'м²' ? 10 : 1;
-          const st = {
-            name: extra.name,
-            unit: extra.unit || 'шт.',
-            unitPrice,
-            qty: 0,
-            row,
-            subtotalEl,
-            stepper: null
-          };
-          st.stepper = createQtyStepper(0, step, (val) => {
-            st.qty = val;
-            recalcModal();
+      // Render optional mode buttons (e.g. rotary floor modes)
+      if (serviceModalCalcModes) {
+        serviceModalCalcModes.innerHTML = '';
+        if (Array.isArray(calcCfg.modes) && calcCfg.modes.length) {
+          serviceModalCalcModes.hidden = false;
+          calcCfg.modes.forEach((m, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `modal-calc-mode-btn${idx === 0 ? ' is-active' : ''}`;
+            btn.textContent = m.label;
+            btn.addEventListener('click', () => {
+              activeModeIdx = idx;
+              serviceModalCalcModes.querySelectorAll('.modal-calc-mode-btn').forEach((b, i) => b.classList.toggle('is-active', i === idx));
+              recalcModal();
+            });
+            serviceModalCalcModes.appendChild(btn);
           });
-          extraStates.push(st);
-
-          controls.appendChild(subtotalEl);
-          controls.appendChild(st.stepper.wrap);
-          row.appendChild(main);
-          row.appendChild(controls);
         } else {
-          const nameEl = document.createElement('span');
-          nameEl.className = 'extra-name';
-          nameEl.textContent = extra.name;
-
-          const priceEl = document.createElement('span');
-          priceEl.className = 'extra-price';
-          priceEl.textContent = formatPrice(extra.price, extra.unit);
-
-          row.appendChild(nameEl);
-          row.appendChild(priceEl);
+          serviceModalCalcModes.hidden = true;
         }
+      }
 
-        serviceModalExtras.appendChild(row);
-      });
-    }
+      // Configure area slider & input OR itemized hint
+      if (calcCfg.mode === 'sqm') {
+        if (serviceModalCalcAreaBlock) serviceModalCalcAreaBlock.hidden = false;
+        if (serviceModalCalcFixedBlock) serviceModalCalcFixedBlock.hidden = true;
+        if (serviceModalAreaInput && serviceModalAreaRange) {
+          serviceModalAreaInput.min = String(calcCfg.minArea);
+          serviceModalAreaInput.max = String(calcCfg.maxArea);
+          serviceModalAreaInput.step = String(calcCfg.step);
+          serviceModalAreaInput.value = String(areaVal);
 
-    if (serviceModalCalcReset) {
-      serviceModalCalcReset.onclick = () => {
-        if (baseStepper) baseStepper.setVal(baseCfg.defaultArea);
-        if (baseCheckbox) {
-          baseCheckbox.checked = true;
-          includeBaseFixed = true;
+          serviceModalAreaRange.min = String(calcCfg.minArea);
+          serviceModalAreaRange.max = String(calcCfg.maxArea);
+          serviceModalAreaRange.step = String(calcCfg.step);
+          serviceModalAreaRange.value = String(areaVal);
+
+          serviceModalAreaRange.oninput = () => {
+            areaVal = Number(serviceModalAreaRange.value) || calcCfg.minArea;
+            serviceModalAreaInput.value = String(areaVal);
+            recalcModal();
+          };
+          serviceModalAreaInput.oninput = () => {
+            const v = Number(serviceModalAreaInput.value);
+            if (!Number.isNaN(v) && v >= 0) {
+              areaVal = Math.min(9999, v);
+              serviceModalAreaRange.value = String(Math.min(calcCfg.maxArea, Math.max(calcCfg.minArea, areaVal)));
+              recalcModal();
+            }
+          };
+          serviceModalAreaInput.onblur = () => {
+            areaVal = Math.max(1, Math.min(9999, Number(serviceModalAreaInput.value) || calcCfg.defaultArea));
+            serviceModalAreaInput.value = String(areaVal);
+            serviceModalAreaRange.value = String(Math.min(calcCfg.maxArea, Math.max(calcCfg.minArea, areaVal)));
+            recalcModal();
+          };
         }
-        extraStates.forEach((st) => st.stepper.setVal(0));
-        recalcModal();
-      };
+      } else {
+        if (serviceModalCalcAreaBlock) serviceModalCalcAreaBlock.hidden = true;
+        if (serviceModalCalcFixedBlock) {
+          serviceModalCalcFixedBlock.hidden = false;
+          serviceModalCalcFixedBlock.innerHTML = `<div class="modal-calc-fixed-row"><span>Выберите нужные позиции и количество во вкладке <strong>«Доп. услуги»</strong></span></div>`;
+        }
+      }
+
+      // Render extras sub-pane with quantity steppers
+      if (serviceModalExtras) {
+        serviceModalExtras.innerHTML = '';
+        if (calcExtras.length === 0) {
+          serviceModalExtras.innerHTML = '<div class="extra-row"><span class="extra-name">Дополнительные работы согласовываются индивидуально</span><span class="extra-price">Цена договорная</span></div>';
+        } else {
+          calcExtras.forEach((extra) => {
+            const unitPrice = parseNumericPrice(extra.price);
+            const row = document.createElement('div');
+            row.className = unitPrice > 0 ? 'extra-row extra-row-calc' : 'extra-row';
+
+            if (unitPrice > 0) {
+              const main = document.createElement('div');
+              main.className = 'extra-row-main';
+              const nameEl = document.createElement('span');
+              nameEl.className = 'extra-name';
+              nameEl.textContent = extra.name;
+              const priceEl = document.createElement('span');
+              priceEl.className = 'extra-price';
+              priceEl.textContent = formatPrice(extra.price, extra.unit);
+              main.appendChild(nameEl);
+              main.appendChild(priceEl);
+
+              const controls = document.createElement('div');
+              controls.className = 'extra-row-controls';
+              const subtotalEl = document.createElement('span');
+              subtotalEl.className = 'extra-row-subtotal';
+
+              const step = String(extra.unit || '').trim() === 'м²' ? 10 : 1;
+              const st = {
+                name: extra.name,
+                unit: extra.unit || 'шт.',
+                unitPrice,
+                qty: 0,
+                row,
+                subtotalEl,
+                stepper: null
+              };
+              st.stepper = createQtyStepper(0, step, (val) => {
+                st.qty = val;
+                recalcModal();
+              });
+              extraStates.push(st);
+
+              controls.appendChild(subtotalEl);
+              controls.appendChild(st.stepper.wrap);
+              row.appendChild(main);
+              row.appendChild(controls);
+            } else {
+              const nameEl = document.createElement('span');
+              nameEl.className = 'extra-name';
+              nameEl.textContent = extra.name;
+              const priceEl = document.createElement('span');
+              priceEl.className = 'extra-price';
+              priceEl.textContent = formatPrice(extra.price, extra.unit);
+              row.appendChild(nameEl);
+              row.appendChild(priceEl);
+            }
+            serviceModalExtras.appendChild(row);
+          });
+        }
+      }
+
+      if (serviceModalCalcReset) {
+        serviceModalCalcReset.onclick = () => {
+          areaVal = calcCfg.defaultArea || 60;
+          if (serviceModalAreaInput) serviceModalAreaInput.value = String(areaVal);
+          if (serviceModalAreaRange) serviceModalAreaRange.value = String(areaVal);
+          activeModeIdx = 0;
+          serviceModalCalcModes?.querySelectorAll('.modal-calc-mode-btn').forEach((b, i) => b.classList.toggle('is-active', i === 0));
+          extraStates.forEach((st) => st.stepper.setVal(0));
+          recalcModal();
+        };
+      }
+
+      recalcModal();
+      setSubtab('price');
+      setMainTab('included');
     }
-
-    recalcModal();
-
-    const modalBody = serviceModal.querySelector('.modal-body');
-    if (modalBody) modalBody.scrollTop = 0;
 
     serviceModal.hidden = false;
     document.body.classList.add('no-scroll');
