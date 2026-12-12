@@ -1165,7 +1165,7 @@ button {
   justify-content: space-between;
   gap: 16px;
   padding: 18px 24px;
-  background-color: var(--bg-dark);
+  background-color: #3A271E;
   color: var(--text-light);
   border-bottom: 2px solid var(--accent);
 }
