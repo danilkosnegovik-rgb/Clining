@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=10">
+  <link rel="stylesheet" href="css/styles.css?v=11">
   <link rel="stylesheet" href="css/motion.css?v=3">
 </head>
 <body>
@@ -156,11 +156,11 @@
           <div class="calc-controls">
             <div class="calc-label">Тип уборки</div>
             <div class="calc-type-pills" id="calcTypePills">
-              <button type="button" class="calc-type-btn is-active" data-rate="200" data-min="15000" data-label="Уборка квартиры">Квартира</button>
-              <button type="button" class="calc-type-btn" data-rate="200" data-min="0" data-label="Уборка дома / коттеджа">Дом / коттедж</button>
-              <button type="button" class="calc-type-btn" data-rate="350" data-min="0" data-label="Послестроительная уборка">После ремонта</button>
-              <button type="button" class="calc-type-btn" data-rate="400" data-min="0" data-label="Генеральная уборка">Генеральная</button>
-              <button type="button" class="calc-type-btn" data-rate="200" data-min="0" data-label="Промышленный клининг / офис">Бизнес / офис</button>
+              <button type="button" class="calc-type-btn is-active" data-service-id="apartments-cleaning" data-rate="200" data-min="15000" data-label="Уборка квартиры">Квартира</button>
+              <button type="button" class="calc-type-btn" data-service-id="houses-cottages-cleaning" data-rate="200" data-min="0" data-label="Уборка дома / коттеджа">Дом / коттедж</button>
+              <button type="button" class="calc-type-btn" data-service-id="post-construction" data-rate="350" data-min="0" data-label="Послестроительная уборка">После ремонта</button>
+              <button type="button" class="calc-type-btn" data-service-id="general-cleaning" data-rate="400" data-min="0" data-label="Генеральная уборка">Генеральная</button>
+              <button type="button" class="calc-type-btn" data-service-id="industrial-cleaning" data-rate="200" data-min="0" data-label="Промышленный клининг / офис">Бизнес / офис</button>
             </div>
 
             <div class="calc-range-head">
@@ -169,19 +169,14 @@
             </div>
             <input type="range" id="calcAreaRange" class="calc-range" min="20" max="500" step="10" value="60" aria-label="Площадь помещения в квадратных метрах">
 
-            <div class="calc-extras">
-              <label class="calc-extra-chip">
-                <input type="checkbox" class="calc-extra-input" data-price="3000" data-name="мойка окон">
-                <span>Мойка окон (+3 000 ₽)</span>
-              </label>
-              <label class="calc-extra-chip">
-                <input type="checkbox" class="calc-extra-input" data-price="5000" data-name="химчистка">
-                <span>Химчистка (+5 000 ₽)</span>
-              </label>
-              <label class="calc-extra-chip">
-                <input type="checkbox" class="calc-extra-input" data-price="4000" data-name="срочный выезд">
-                <span>Срочный выезд (+4 000 ₽)</span>
-              </label>
+            <div class="calc-extras-wrap">
+              <div class="calc-extras-head">
+                <span class="calc-label">Дополнительные работы</span>
+                <button type="button" class="calc-extras-clear" id="calcExtrasClear" hidden>Сбросить допы</button>
+              </div>
+              <div class="calc-extras-grid" id="calcExtrasGrid">
+                <!-- Rendered dynamically from data/services.json per selected cleaning type -->
+              </div>
             </div>
           </div>
 
@@ -632,7 +627,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script src="js/hero-3d.js?v=5" defer></script>
-  <script src="js/app.js?v=10" defer></script>
+  <script src="js/app.js?v=11" defer></script>
   <script src="js/motion.js?v=3" defer></script>
 </body>
 </html>

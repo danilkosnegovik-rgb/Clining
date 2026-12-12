@@ -2410,7 +2410,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  padding: 8px 12px;
   transition: border-color var(--transition), background-color var(--transition);
 }
 
@@ -2422,24 +2423,32 @@ button {
 .extra-row-main {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
   flex: 1;
+}
+
+.extra-row-calc .extra-name {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.extra-row-calc .extra-price {
+  font-size: 12px;
 }
 
 .extra-row-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .extra-row-subtotal {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--accent);
-  min-width: 72px;
-  text-align: right;
+  white-space: nowrap;
 }
 
 .qty-stepper {
@@ -2448,18 +2457,19 @@ button {
   background-color: #FFFDF9;
   border: 1px solid #DCC8B4;
   border-radius: 999px;
-  padding: 2px;
-  gap: 2px;
+  padding: 1px;
+  gap: 1px;
+  flex-shrink: 0;
 }
 
 .qty-btn {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: none;
   background-color: transparent;
   color: var(--text-dark);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -2475,11 +2485,11 @@ button {
 }
 
 .qty-input {
-  width: 44px;
+  width: 34px;
   border: none;
   background: transparent;
   text-align: center;
-  font: 800 14px/1 var(--font-sans);
+  font: 800 13px/1 var(--font-sans);
   color: var(--text-dark);
   outline: none;
   -moz-appearance: textfield;
@@ -2489,6 +2499,98 @@ button {
 .qty-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Fixed non-jumping modal height for Service Modal */
+#serviceModal .modal-dialog {
+  height: min(680px, 88vh);
+}
+
+#serviceModal .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Main Page Calculator — Compact 2-Column Per-Service Extras */
+.calc-extras-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calc-extras-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.calc-extras-clear {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: 700 12px/1 var(--font-sans);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.calc-extras-clear:hover {
+  text-decoration: underline;
+}
+
+.calc-extras-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.calc-extra-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid #E5D4C3;
+  background-color: #FDF6EE;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.calc-extra-mini.is-selected {
+  background-color: #FFF2E4;
+  border-color: rgba(229, 107, 21, 0.5);
+}
+
+.calc-extra-mini-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.calc-extra-mini-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.25;
+}
+
+.calc-extra-mini-price {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.calc-extra-mini .qty-btn {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+
+.calc-extra-mini .qty-input {
+  width: 28px;
+  font-size: 12px;
 }
 
 .modal-extras-bar {
@@ -2520,6 +2622,10 @@ button {
 }
 
 @media (max-width: 640px) {
+  #serviceModal .modal-dialog {
+    height: 86vh;
+  }
+
   .modal-tabs-bar {
     padding: 10px 14px;
     gap: 6px;
@@ -2530,17 +2636,7 @@ button {
     font-size: 12.5px;
   }
 
-  .modal-calc-card[hidden],
-.modal-extras-subpane[hidden],
-.modal-footer[hidden],
-.modal-tab-pane[hidden],
-.modal-calc-modes[hidden],
-.modal-calc-area-block[hidden],
-.modal-calc-fixed-block[hidden] {
-  display: none !important;
-}
-
-.modal-calc-card {
+  .modal-calc-card {
     padding: 16px;
   }
 
@@ -2549,13 +2645,18 @@ button {
   }
 
   .extra-row-calc {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    padding: 7px 10px;
   }
 
   .extra-row-controls {
-    width: 100%;
-    justify-content: space-between;
-    margin-top: 6px;
+    width: auto;
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+
+  .calc-extras-grid {
+    grid-template-columns: 1fr;
   }
 }

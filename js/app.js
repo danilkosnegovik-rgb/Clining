@@ -1099,7 +1099,7 @@
     setActive(0);
   }
 
-  bindLockedCarousel('careTrack', 'careDots', '.care-card', true);
+  bindLockedCarousel('careTrack', 'careDots', '.care-card', false);
   bindLockedCarousel('guaranteesTrack', 'guaranteesDots', '.guarantee-card', false);
 
   // Services Category Filter Bar
@@ -1118,7 +1118,7 @@
     });
   })();
 
-  // Interactive Quick Cost Calculator
+  // Interactive Full Cost Calculator on Main Page (with real per-type extras from data/services.json)
   (function bindCalculator() {
     const range = document.getElementById('calcAreaRange');
     const areaVal = document.getElementById('calcAreaVal');
@@ -1126,26 +1126,41 @@
     const sumEl = document.getElementById('calcSummary');
     const tgBtn = document.getElementById('calcTgBtn');
     const pillsWrap = document.getElementById('calcTypePills');
+    const extrasGrid = document.getElementById('calcExtrasGrid');
+    const extrasClear = document.getElementById('calcExtrasClear');
     if (!range || !areaVal || !totalEl || !sumEl || !pillsWrap) return;
 
+    let servicesById = {};
+    let activeServiceId = 'apartments-cleaning';
     let rate = 200;
     let minPrice = 15000;
     let label = 'Уборка квартиры';
+    let extraStates = [];
 
     function recalc() {
       const area = Number(range.value) || 60;
       areaVal.textContent = `${area} м²`;
       let extrasSum = 0;
       const extrasNames = [];
-      document.querySelectorAll('.calc-extra-input:checked').forEach((el) => {
-        extrasSum += Number(el.dataset.price || 0);
-        if (el.dataset.name) extrasNames.push(el.dataset.name);
+
+      extraStates.forEach((st) => {
+        if (st.qty > 0 && st.unitPrice > 0) {
+          extrasSum += st.qty * st.unitPrice;
+          st.card.classList.add('is-selected');
+          extrasNames.push(`${st.name} × ${st.qty} ${st.unit}`);
+        } else {
+          st.card.classList.remove('is-selected');
+        }
       });
-      const baseSum = Math.max(minPrice, area * rate);
-      const total = baseSum + extrasSum;
+
+      if (extrasClear) extrasClear.hidden = extrasNames.length === 0;
+
+      const baseRaw = area * rate;
+      const total = Math.max(minPrice, baseRaw + extrasSum);
       totalEl.textContent = `от ${total.toLocaleString('ru-RU')} ₽`;
       const summaryText = `${label} · ${area} м²${extrasNames.length ? ' + ' + extrasNames.join(', ') : ''}`;
       sumEl.textContent = summaryText;
+
       if (tgBtn) {
         const msg = encodeURIComponent(`Здравствуйте! Предварительный расчёт с сайта ICT: ${summaryText} (ориентировочно от ${total.toLocaleString('ru-RU')} ₽).`);
         const sep = baseTelegramHref.includes('?') ? '&' : '?';
@@ -1153,21 +1168,99 @@
       }
     }
 
+    function renderMainCalcExtras() {
+      if (!extrasGrid) return;
+      extrasGrid.innerHTML = '';
+      extraStates = [];
+
+      const srv = servicesById[activeServiceId];
+      if (!srv) {
+        recalc();
+        return;
+      }
+
+      const cfg = getServiceCalcConfig(srv);
+      if (cfg.enabled && cfg.rate) {
+        rate = cfg.rate;
+        minPrice = cfg.minPrice || 0;
+      }
+
+      const excl = (cfg.excludeExtraPatterns || []).map((p) => p.toLowerCase());
+      const items = (srv.extras || []).filter((ex) => {
+        const price = parseNumericPrice(ex.price);
+        if (price <= 0) return false;
+        const lower = String(ex.name || '').toLowerCase();
+        return !excl.some((p) => lower.includes(p));
+      });
+
+      items.forEach((extra) => {
+        const unitPrice = parseNumericPrice(extra.price);
+        const card = document.createElement('div');
+        card.className = 'calc-extra-mini';
+
+        const info = document.createElement('div');
+        info.className = 'calc-extra-mini-info';
+        const nm = document.createElement('span');
+        nm.className = 'calc-extra-mini-name';
+        nm.textContent = extra.name;
+        const pr = document.createElement('span');
+        pr.className = 'calc-extra-mini-price';
+        pr.textContent = `от ${extra.price} ₽/${extra.unit || 'шт.'}`;
+        info.appendChild(nm);
+        info.appendChild(pr);
+
+        const step = String(extra.unit || '').trim() === 'м²' ? 10 : 1;
+        const st = {
+          name: extra.name,
+          unit: extra.unit || 'шт.',
+          unitPrice,
+          qty: 0,
+          card,
+          stepper: null
+        };
+        st.stepper = createQtyStepper(0, step, (val) => {
+          st.qty = val;
+          recalc();
+        });
+        extraStates.push(st);
+
+        card.appendChild(info);
+        card.appendChild(st.stepper.wrap);
+        extrasGrid.appendChild(card);
+      });
+
+      recalc();
+    }
+
     window.__ictRecalc = recalc;
+    window.__ictSyncMainCalcExtras = (servicesList) => {
+      servicesById = {};
+      (servicesList || []).forEach((s) => {
+        if (s && s.id) servicesById[s.id] = s;
+      });
+      renderMainCalcExtras();
+    };
+
+    if (extrasClear) {
+      extrasClear.addEventListener('click', () => {
+        extraStates.forEach((st) => st.stepper.setVal(0));
+        recalc();
+      });
+    }
 
     pillsWrap.querySelectorAll('.calc-type-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         pillsWrap.querySelectorAll('.calc-type-btn').forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
+        activeServiceId = btn.dataset.serviceId || 'apartments-cleaning';
         rate = Number(btn.dataset.rate || 200);
         minPrice = Number(btn.dataset.min || 0);
         label = btn.dataset.label || btn.textContent.trim();
-        recalc();
+        renderMainCalcExtras();
       });
     });
 
     range.addEventListener('input', recalc);
-    document.querySelectorAll('.calc-extra-input').forEach((el) => el.addEventListener('change', recalc));
     recalc();
   })();
 
@@ -1202,7 +1295,11 @@
       renderMedia(localMedia || media);
 
       const localServices = loadLocalOverride(STORAGE_KEYS.services);
-      renderServices(localServices || services);
+      const finalServices = localServices || services;
+      renderServices(finalServices);
+      if (typeof window.__ictSyncMainCalcExtras === 'function') {
+        window.__ictSyncMainCalcExtras(finalServices.services || []);
+      }
     } catch (err) {
       console.error('Error initializing ICT site data:', err);
     }
