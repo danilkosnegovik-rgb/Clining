@@ -69,39 +69,39 @@
     const logoGroup = new THREE.Group();
     scene.add(logoGroup);
 
-    // 1. Three horizontal metallic bars on the left (aligned on the same vertical level as ICT)
-    const barGeo = new THREE.BoxGeometry(1.55, 0.22, 0.28);
+    // 1. Three horizontal rounded metallic bars on the left (matching ICT tubular 3D style)
+    const barGeo = new THREE.CapsuleGeometry(0.125, 1.32, 14, 28);
     [-0.48, 0, 0.48].forEach((y) => {
       const bar = new THREE.Mesh(barGeo, brushedMetal);
+      bar.rotation.z = Math.PI / 2;
       bar.position.set(-1.95, y + 0.32, 0);
       logoGroup.add(bar);
     });
 
-    // 2. Central tall metallic spire + glowing orange angled tip
-    const spireBody = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.3, 0.34), brushedMetal);
-    spireBody.position.set(-0.65, -0.05, 0);
-    logoGroup.add(spireBody);
+    // 2. Central tall cylindrical metallic spire + flush seamless orange conical tip (no collar/lip)
+    const spireRadius = 0.165;
+    const spireHeight = 3.05;
+    const spireCenterY = -0.05;
+    const spireTopY = spireCenterY + spireHeight / 2;
+    const spireBottomY = spireCenterY - spireHeight / 2;
 
-    const spireCore = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.1, 0.37), darkMetal);
-    spireCore.position.set(-0.65, -0.08, 0);
+    const spireBody = new THREE.Mesh(new THREE.CylinderGeometry(spireRadius, spireRadius, spireHeight, 32), brushedMetal);
+    spireBody.position.set(-0.65, spireCenterY, 0);
+    const spireBottomCap = new THREE.Mesh(new THREE.SphereGeometry(spireRadius, 24, 16), brushedMetal);
+    spireBottomCap.position.set(-0.65, spireBottomY, 0);
+    logoGroup.add(spireBody, spireBottomCap);
+
+    const spireCore = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 2.65, 10, 20), darkMetal);
+    spireCore.position.set(-0.65, -0.08, 0.135);
     logoGroup.add(spireCore);
 
-    const tipShape = new THREE.Shape();
-    tipShape.moveTo(-0.16, 0);
-    tipShape.lineTo(0.16, 0);
-    tipShape.lineTo(-0.16, 0.82);
-    tipShape.closePath();
-    const tipGeo = new THREE.ExtrudeGeometry(tipShape, {
-      depth: 0.34,
-      bevelEnabled: true,
-      bevelThickness: 0.03,
-      bevelSize: 0.02,
-      bevelSegments: 2
-    });
-    tipGeo.center();
+    const tipHeight = 0.86;
+    const tipGeo = new THREE.CylinderGeometry(0.02, spireRadius, tipHeight, 32);
     const spireTip = new THREE.Mesh(tipGeo, accentOrange);
-    spireTip.position.set(-0.65, 1.98, 0);
-    logoGroup.add(spireTip);
+    spireTip.position.set(-0.65, spireTopY + tipHeight / 2, 0);
+    const tipCap = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 16), accentOrange);
+    tipCap.position.set(-0.65, spireTopY + tipHeight, 0);
+    logoGroup.add(spireTip, tipCap);
 
     // 3. Multi-layered 3D spiral rings around the spire base (unwind/wind on scroll!)
     const spiralGroup = new THREE.Group();
