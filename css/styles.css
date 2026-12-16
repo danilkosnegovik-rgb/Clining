@@ -1965,9 +1965,11 @@ button {
   background-color: #D9381E;
 }
 
-.platform-btn-ybiz .platform-btn-badge {
-  background-color: var(--bg-dark);
-  color: #FF9A4D;
+.platform-btn-vk .platform-btn-badge {
+  background-color: #0077FF;
+  color: #FFFFFF;
+  font-size: 14px;
+  letter-spacing: -0.02em;
 }
 
 .platform-btn-text {

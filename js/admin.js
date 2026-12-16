@@ -887,7 +887,7 @@
     bindConfigInput('cfgSchedule', () => configState.company.schedule, (v) => { configState.company.schedule = v; });
     bindConfigInput('cfgAvitoHref', () => configState.contacts.avitoHref, (v) => { configState.contacts.avitoHref = v.trim(); });
     bindConfigInput('cfgYandexMapsHref', () => configState.contacts.yandexMapsHref, (v) => { configState.contacts.yandexMapsHref = v.trim(); });
-    bindConfigInput('cfgYandexBusinessHref', () => configState.contacts.yandexBusinessHref, (v) => { configState.contacts.yandexBusinessHref = v.trim(); });
+    bindConfigInput('cfgVkHref', () => configState.contacts.vkHref || configState.contacts.yandexBusinessHref, (v) => { configState.contacts.vkHref = v.trim(); });
     bindConfigInput('cfgFooterNote', () => configState.company.footerNote, (v) => { configState.company.footerNote = v; });
     bindConfigInput('cfgLegalInfo', () => configState.company.legalInfo, (v) => { configState.company.legalInfo = v; });
 

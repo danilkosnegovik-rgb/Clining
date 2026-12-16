@@ -165,8 +165,8 @@
     if (c.yandexMapsHref) {
       document.getElementById('btnYandexMapsLink')?.setAttribute('href', c.yandexMapsHref);
     }
-    if (c.yandexBusinessHref) {
-      document.getElementById('btnYandexBusinessLink')?.setAttribute('href', c.yandexBusinessHref);
+    if (c.vkHref || c.yandexBusinessHref) {
+      document.getElementById('btnVkLink')?.setAttribute('href', c.vkHref || c.yandexBusinessHref);
     }
 
     if (Array.isArray(cfg.faq)) renderFaq(cfg.faq);
