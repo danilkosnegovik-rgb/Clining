@@ -477,9 +477,9 @@
           { label: 'Размывка бетонного пола — от 80 ₽/м²', short: 'Размывка бетонного пола', rate: 80, minPrice: 3000 },
           { label: 'Нанесение полимерного покрытия — от 220 ₽/м²', short: 'Полимерное покрытие', rate: 220, minPrice: 3000 }
         ],
-        minArea: 20,
+        minArea: 1,
         maxArea: 1000,
-        step: 10,
+        step: 1,
         defaultArea: 100,
         excludeExtraPatterns: ['размывка бетонного пола', 'нанесение защитного полимерного', 'роторная чистка пола']
       };
@@ -491,9 +491,9 @@
         mode: 'sqm',
         rate: 40,
         minPrice: 3000,
-        minArea: 20,
+        minArea: 1,
         maxArea: 1000,
-        step: 10,
+        step: 1,
         defaultArea: 100,
         excludeExtraPatterns: ['очистка фасадов зданий']
       };
@@ -523,9 +523,9 @@
           mode: 'sqm',
           rate,
           minPrice,
-          minArea: 20,
+          minArea: 1,
           maxArea: 2000,
-          step: 10,
+          step: 1,
           defaultArea: 100,
           excludeExtraPatterns: ['уборка склада', 'уборка офиса', 'уборка ресторана']
         };
@@ -536,9 +536,9 @@
           mode: 'sqm',
           rate,
           minPrice,
-          minArea: 20,
+          minArea: 1,
           maxArea: 300,
-          step: 5,
+          step: 1,
           defaultArea: 60,
           excludeExtraPatterns: ['уборка 1–5-к', 'уборка 1-5-к']
         };
@@ -549,9 +549,9 @@
           mode: 'sqm',
           rate,
           minPrice,
-          minArea: 40,
+          minArea: 1,
           maxArea: 600,
-          step: 10,
+          step: 1,
           defaultArea: 120,
           excludeExtraPatterns: ['уборка загородного дома']
         };
@@ -562,9 +562,9 @@
           mode: 'sqm',
           rate,
           minPrice,
-          minArea: 10,
+          minArea: 1,
           maxArea: 60,
-          step: 2,
+          step: 1,
           defaultArea: 18,
           excludeExtraPatterns: []
         };
@@ -574,9 +574,9 @@
         mode: 'sqm',
         rate,
         minPrice,
-        minArea: 20,
+        minArea: 1,
         maxArea: 500,
-        step: 5,
+        step: 1,
         defaultArea: 60,
         excludeExtraPatterns: []
       };
@@ -903,7 +903,7 @@
               const subtotalEl = document.createElement('span');
               subtotalEl.className = 'extra-row-subtotal';
 
-              const step = String(extra.unit || '').trim() === 'м²' ? 10 : 1;
+              const step = 1;
               const st = {
                 name: extra.name,
                 unit: extra.unit || 'шт.',
@@ -1206,7 +1206,7 @@
   // Interactive Full Cost Calculator on Main Page (with real per-type extras from data/services.json)
   (function bindCalculator() {
     const range = document.getElementById('calcAreaRange');
-    const areaVal = document.getElementById('calcAreaVal');
+    const areaInput = document.getElementById('calcAreaInput');
     const totalEl = document.getElementById('calcTotalPrice');
     const sumEl = document.getElementById('calcSummary');
     const tgBtn = document.getElementById('calcTgBtn');
@@ -1215,18 +1215,18 @@
     const pillsWrap = document.getElementById('calcTypePills');
     const extrasGrid = document.getElementById('calcExtrasGrid');
     const extrasClear = document.getElementById('calcExtrasClear');
-    if (!range || !areaVal || !totalEl || !sumEl || !pillsWrap) return;
+    if (!range || !areaInput || !totalEl || !sumEl || !pillsWrap) return;
 
     let servicesById = {};
     let activeServiceId = 'apartments-cleaning';
     let rate = 200;
     let minPrice = 15000;
     let label = 'Уборка квартиры';
+    let currentArea = 60;
     let extraStates = [];
 
     function recalc() {
-      const area = Number(range.value) || 60;
-      areaVal.textContent = `${area} м²`;
+      const area = Math.max(1, Math.min(9999, Math.round(currentArea) || 1));
       let extrasSum = 0;
       const extrasNames = [];
 
@@ -1304,7 +1304,7 @@
         info.appendChild(nm);
         info.appendChild(pr);
 
-        const step = String(extra.unit || '').trim() === 'м²' ? 10 : 1;
+        const step = 1;
         const st = {
           name: extra.name,
           unit: extra.unit || 'шт.',
@@ -1355,7 +1355,29 @@
       });
     });
 
-    range.addEventListener('input', recalc);
+    range.addEventListener('input', () => {
+      currentArea = Number(range.value) || 1;
+      areaInput.value = String(currentArea);
+      recalc();
+    });
+
+    areaInput.addEventListener('input', () => {
+      const v = Number(areaInput.value);
+      if (!Number.isNaN(v) && v >= 1) {
+        currentArea = Math.min(9999, Math.round(v));
+        range.value = String(Math.min(Number(range.max) || 500, Math.max(1, currentArea)));
+        recalc();
+      }
+    });
+
+    areaInput.addEventListener('blur', () => {
+      const v = Number(areaInput.value);
+      currentArea = Math.max(1, Math.min(9999, Math.round(v) || 1));
+      areaInput.value = String(currentArea);
+      range.value = String(Math.min(Number(range.max) || 500, Math.max(1, currentArea)));
+      recalc();
+    });
+
     recalc();
   })();
 

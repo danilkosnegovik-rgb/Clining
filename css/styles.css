@@ -1816,6 +1816,34 @@ button {
   color: var(--accent);
 }
 
+.calc-area-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calc-area-input {
+  width: 84px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #D9C4AF;
+  background-color: #FFFFFF;
+  text-align: center;
+  font: 800 16px/1 var(--font-sans);
+  color: var(--text-dark);
+  outline: none;
+}
+
+.calc-area-input:focus {
+  border-color: var(--accent);
+}
+
+.calc-area-unit {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
 .calc-range {
   width: 100%;
   accent-color: var(--accent);
