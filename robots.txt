@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin/
+Disallow: /data/
+
+Host: https://ictclean.ru
+Sitemap: https://ictclean.ru/sitemap.xml
