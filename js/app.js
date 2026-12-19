@@ -378,44 +378,74 @@
   const serviceModalCopyBtn = document.getElementById('serviceModalCopyBtn');
   const serviceModalExtras = document.getElementById('serviceModalExtras');
 
-  async function copyEstimateToClipboard(text, btnEl) {
-    if (!text) return;
-    let ok = false;
+  function copyTextSync(text) {
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.width = '1px';
+      ta.style.height = '1px';
+      ta.style.opacity = '0';
+      ta.style.fontSize = '16px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function showCopyFeedback(btnEl, ok) {
+    if (!btnEl) return;
+    const orig = btnEl.dataset.origLabel || btnEl.textContent;
+    btnEl.dataset.origLabel = orig;
+    btnEl.textContent = ok ? '✓ Скопировано!' : 'Не удалось скопировать';
+    if (ok) btnEl.classList.add('is-copied');
+    clearTimeout(btnEl._copyTimer);
+    btnEl._copyTimer = setTimeout(() => {
+      btnEl.textContent = orig;
+      btnEl.classList.remove('is-copied');
+    }, 2200);
+  }
+
+  async function copyEstimateToClipboard(text, btnEl) {
+    if (!text) return false;
+    let ok = copyTextSync(text);
+    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+      try {
         await navigator.clipboard.writeText(text);
         ok = true;
-      }
-    } catch (_) {
-      ok = false;
-    }
-    if (!ok) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, text.length);
-        ok = document.execCommand('copy');
-        document.body.removeChild(ta);
       } catch (_) {
         ok = false;
       }
     }
-    if (btnEl) {
-      const orig = btnEl.dataset.origLabel || btnEl.textContent;
-      btnEl.dataset.origLabel = orig;
-      btnEl.textContent = ok ? '✓ Скопировано!' : 'Не удалось скопировать';
-      if (ok) btnEl.classList.add('is-copied');
-      clearTimeout(btnEl._copyTimer);
-      btnEl._copyTimer = setTimeout(() => {
-        btnEl.textContent = orig;
-        btnEl.classList.remove('is-copied');
-      }, 2200);
+    showCopyFeedback(btnEl, ok);
+    return ok;
+  }
+
+  function openMaxWithEstimate(e, clipText, btnEl) {
+    if (e) e.preventDefault();
+    // Synchronous copy BEFORE navigation so iOS Safari never aborts clipboard write
+    const copied = copyTextSync(clipText);
+    if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clipText).catch(() => {});
+    }
+    showCopyFeedback(btnEl, true);
+
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    if (isMobile) {
+      // Direct navigation triggers iOS Universal Link into MAX app reliably without popup blocking
+      setTimeout(() => {
+        window.location.href = baseMaxHref;
+      }, 180);
+    } else {
+      window.open(baseMaxHref, '_blank', 'noopener');
     }
   }
   const serviceModalExtrasBarSum = document.getElementById('serviceModalExtrasBarSum');
@@ -769,9 +799,7 @@
         }
         if (serviceModalMaxBtn) {
           serviceModalMaxBtn.setAttribute('href', baseMaxHref);
-          serviceModalMaxBtn.onclick = () => {
-            copyEstimateToClipboard(clipText, serviceModalMaxBtn);
-          };
+          serviceModalMaxBtn.onclick = (e) => openMaxWithEstimate(e, clipText, serviceModalMaxBtn);
         }
         if (serviceModalMailBtn) {
           const baseMail = document.getElementById('contactEmailText')?.textContent?.trim() || 'ict-pro.spb@yandex.ru';
@@ -1228,9 +1256,7 @@
       }
       if (maxBtn) {
         maxBtn.setAttribute('href', baseMaxHref);
-        maxBtn.onclick = () => {
-          copyEstimateToClipboard(clipText, maxBtn);
-        };
+        maxBtn.onclick = (e) => openMaxWithEstimate(e, clipText, maxBtn);
       }
       if (copyBtn) {
         copyBtn.onclick = () => copyEstimateToClipboard(clipText, copyBtn);
