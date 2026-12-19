@@ -190,10 +190,10 @@
             <div class="calc-result-actions">
               <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="btn btn-primary calc-tg-btn" id="calcTgBtn">Отправить расчёт в Telegram →</a>
               <div class="calc-result-subactions">
-                <a href="https://max.ru/u/f9LHodD0cOKkFRxpCbvNi0cW9Fi0ZMvILSW3mZE8y6Admxn-NowBaGc4N4Y" target="_blank" rel="noopener" class="calc-sub-btn js-max-cta">Перейти в MAX</a>
+                <a href="https://max.ru/u/f9LHodD0cOKkFRxpCbvNi0cW9Fi0ZMvILSW3mZE8y6Admxn-NowBaGc4N4Y" target="_blank" rel="noopener" class="calc-sub-btn js-max-cta" id="calcMaxBtn">Отправить в MAX →</a>
                 <button type="button" class="calc-sub-btn calc-copy-btn" id="calcCopyBtn">Сохранить расчёт</button>
               </div>
-              <p class="calc-result-note">Точную стоимость фиксируем в договоре после уточнения деталей</p>
+              <p class="calc-result-note">При переходе в MAX расчёт автоматически копируется — просто нажмите «Вставить»</p>
             </div>
           </div>
         </div>
@@ -570,11 +570,12 @@
               <div class="modal-calc-send-label">Отправить или сохранить расчёт:</div>
               <div class="modal-calc-send-row">
                 <a href="https://t.me/Ict_pro_ru" target="_blank" rel="noopener" class="modal-send-pill modal-send-pill-accent js-tg-cta" id="serviceModalTgBtn">Telegram</a>
-                <a href="https://max.ru/u/f9LHodD0cOKkFRxpCbvNi0cW9Fi0ZMvILSW3mZE8y6Admxn-NowBaGc4N4Y" target="_blank" rel="noopener" class="modal-send-pill js-max-cta">MAX</a>
+                <a href="https://max.ru/u/f9LHodD0cOKkFRxpCbvNi0cW9Fi0ZMvILSW3mZE8y6Admxn-NowBaGc4N4Y" target="_blank" rel="noopener" class="modal-send-pill js-max-cta" id="serviceModalMaxBtn">MAX</a>
                 <a href="tel:+79113907700" class="modal-send-pill js-phone-cta">Позвонить</a>
                 <a href="mailto:ict-pro.spb@yandex.ru" class="modal-send-pill js-email-cta" id="serviceModalMailBtn">Почта</a>
                 <button type="button" class="modal-send-pill modal-send-pill-copy" id="serviceModalCopyBtn">Сохранить расчёт</button>
               </div>
+              <p class="modal-calc-min-note" style="margin-top:2px;">При нажатии «MAX» расчёт автоматически копируется в буфер — в чате достаточно нажать «Вставить».</p>
             </div>
           </div>
 
@@ -636,7 +637,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script src="js/hero-3d.js?v=6" defer></script>
-  <script src="js/app.js?v=13" defer></script>
+  <script src="js/app.js?v=14" defer></script>
   <script src="js/motion.js?v=3" defer></script>
 </body>
 </html>

@@ -23,6 +23,7 @@
 
   let galleryItems = [];
   let baseTelegramHref = 'https://t.me/Ict_pro_ru';
+  let baseMaxHref = 'https://max.ru/u/f9LHodD0cOKkFRxpCbvNi0cW9Fi0ZMvILSW3mZE8y6Admxn-NowBaGc4N4Y';
 
   async function fetchJson(url) {
     const res = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' });
@@ -147,7 +148,9 @@
       document.querySelectorAll('.js-phone-cta').forEach((el) => el.setAttribute('href', c.phonePrimaryHref));
     }
     const resolvedMaxHref = c.maxHref || c.phonePrimaryHref || 'https://max.ru/';
+    baseMaxHref = resolvedMaxHref;
     document.querySelectorAll('.js-max-cta').forEach((el) => el.setAttribute('href', resolvedMaxHref));
+    if (typeof window.__ictRecalc === 'function') window.__ictRecalc();
     if (c.phoneSecondaryHref) {
       document.getElementById('contactPhone2')?.setAttribute('href', c.phoneSecondaryHref);
     }
@@ -370,6 +373,7 @@
   const serviceModalCalcNote = document.getElementById('serviceModalCalcNote');
   const serviceModalCalcReset = document.getElementById('serviceModalCalcReset');
   const serviceModalTgBtn = document.getElementById('serviceModalTgBtn');
+  const serviceModalMaxBtn = document.getElementById('serviceModalMaxBtn');
   const serviceModalMailBtn = document.getElementById('serviceModalMailBtn');
   const serviceModalCopyBtn = document.getElementById('serviceModalCopyBtn');
   const serviceModalExtras = document.getElementById('serviceModalExtras');
@@ -758,16 +762,22 @@
         }
 
         const msgText = `Здравствуйте! Расчёт с сайта ICT: ${summaryDesc} — ориентировочно от ${total.toLocaleString('ru-RU')} ₽.`;
+        const clipText = `Расчёт уборки ICT:\n${summaryDesc}\nОриентировочно: от ${total.toLocaleString('ru-RU')} ₽`;
         if (serviceModalTgBtn) {
           const sep = baseTelegramHref.includes('?') ? '&' : '?';
           serviceModalTgBtn.setAttribute('href', `${baseTelegramHref}${sep}text=${encodeURIComponent(msgText)}`);
+        }
+        if (serviceModalMaxBtn) {
+          serviceModalMaxBtn.setAttribute('href', baseMaxHref);
+          serviceModalMaxBtn.onclick = () => {
+            copyEstimateToClipboard(clipText, serviceModalMaxBtn);
+          };
         }
         if (serviceModalMailBtn) {
           const baseMail = document.getElementById('contactEmailText')?.textContent?.trim() || 'ict-pro.spb@yandex.ru';
           serviceModalMailBtn.setAttribute('href', `mailto:${baseMail}?subject=${encodeURIComponent('Расчёт уборки ICT')}&body=${encodeURIComponent(msgText)}`);
         }
         if (serviceModalCopyBtn) {
-          const clipText = `Расчёт уборки ICT:\n${summaryDesc}\nОриентировочно: от ${total.toLocaleString('ru-RU')} ₽`;
           serviceModalCopyBtn.onclick = () => copyEstimateToClipboard(clipText, serviceModalCopyBtn);
         }
       }
@@ -1172,6 +1182,7 @@
     const totalEl = document.getElementById('calcTotalPrice');
     const sumEl = document.getElementById('calcSummary');
     const tgBtn = document.getElementById('calcTgBtn');
+    const maxBtn = document.getElementById('calcMaxBtn');
     const copyBtn = document.getElementById('calcCopyBtn');
     const pillsWrap = document.getElementById('calcTypePills');
     const extrasGrid = document.getElementById('calcExtrasGrid');
@@ -1209,13 +1220,19 @@
       const summaryText = `${label} · ${area} м²${extrasNames.length ? ' + ' + extrasNames.join(', ') : ''}`;
       sumEl.textContent = summaryText;
 
+      const clipText = `Расчёт уборки ICT:\n${summaryText}\nОриентировочно: от ${total.toLocaleString('ru-RU')} ₽`;
       if (tgBtn) {
         const msg = encodeURIComponent(`Здравствуйте! Предварительный расчёт с сайта ICT: ${summaryText} (ориентировочно от ${total.toLocaleString('ru-RU')} ₽).`);
         const sep = baseTelegramHref.includes('?') ? '&' : '?';
         tgBtn.setAttribute('href', `${baseTelegramHref}${sep}text=${msg}`);
       }
+      if (maxBtn) {
+        maxBtn.setAttribute('href', baseMaxHref);
+        maxBtn.onclick = () => {
+          copyEstimateToClipboard(clipText, maxBtn);
+        };
+      }
       if (copyBtn) {
-        const clipText = `Расчёт уборки ICT:\n${summaryText}\nОриентировочно: от ${total.toLocaleString('ru-RU')} ₽`;
         copyBtn.onclick = () => copyEstimateToClipboard(clipText, copyBtn);
       }
     }
